@@ -130,7 +130,7 @@ export function Contact() {
             {/* Avatar bottom-right 78vh on desktop, centered below text cut off by bottom edge on mobile */}
             <div
               ref={avatarRestRef}
-              className="absolute bottom-[-12vw] left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-auto sm:right-[clamp(20px,2.4vw,48px)] sm:bottom-0 z-20 h-[76vw] sm:h-[78vh] aspect-[1464/1479] pointer-events-none"
+              className="absolute bottom-[-12vw] left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-auto sm:right-[clamp(20px,2.4vw,48px)] sm:bottom-[-20px] z-20 h-[76vw] sm:h-[80vh] aspect-[1464/1479] pointer-events-none"
             >
               <motion.div
                 style={{

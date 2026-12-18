@@ -1,6 +1,11 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react'
 
-type Variant = 'white-on-cobalt' | 'pupil-on-iris' | 'iris-on-pupil' | 'outline-on-pupil'
+type Variant =
+  | 'white-on-cobalt'
+  | 'pupil-on-iris'
+  | 'iris-on-pupil'
+  | 'outline-on-pupil'
+  | 'pupil-on-white'
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   'white-on-cobalt':
@@ -11,6 +16,8 @@ const VARIANT_CLASSES: Record<Variant, string> = {
     'bg-iris text-pupil hover:bg-white hover:text-pupil focus-visible:outline-iris',
   'outline-on-pupil':
     'bg-transparent text-white border border-white/35 hover:border-iris hover:text-iris focus-visible:outline-iris',
+  'pupil-on-white':
+    'bg-pupil text-white hover:bg-cobalt hover:text-white focus-visible:outline-cobalt',
 }
 
 const BASE_CLASSES =

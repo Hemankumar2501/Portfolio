@@ -71,7 +71,7 @@ export function EyeDive({
     offset: ['start start', 'end end'],
   })
 
-  const avatarTransform = useMotionValue('none')
+  const avatarTransform = useMotionValue('translate3d(0px, 0px, 0) scale(1)')
   const avatarOpacity = useMotionValue(1)
   const avatarVisibility = useMotionValue<'visible' | 'hidden'>('visible')
 
@@ -115,7 +115,7 @@ export function EyeDive({
     const pupilCoversViewport = pupilRadius >= Math.hypot(W, H) * 0.52
 
     if (p <= 0.0005) {
-      avatarTransform.set('none')
+      avatarTransform.set('translate3d(0px, 0px, 0) scale(1)')
       avatarOpacity.set(1)
       avatarVisibility.set('visible')
     } else if (irisCoversViewport || pupilCoversViewport) {
@@ -171,7 +171,7 @@ export function EyeDive({
 
   useEffect(() => {
     if (reduced) {
-      avatarTransform.set('none')
+      avatarTransform.set('translate3d(0px, 0px, 0) scale(1)')
       avatarOpacity.set(1)
       avatarVisibility.set('visible')
       irisOpacity.set(0)

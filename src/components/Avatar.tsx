@@ -27,6 +27,14 @@ const MID_Y = IRIS_Y + IRIS_SIZE / 2 // 780
 const MAX_OFFSET_X = 18
 const MAX_OFFSET_Y = 10
 
+const SWAY_OFFSET_X = 24
+const SWAY_OFFSET_Y = 11
+const SWAY_ROTATE_DEG = 3.5
+
+const FLOAT_AMP_X = 4.5
+const FLOAT_AMP_Y = 7
+const FLOAT_ROTATE_DEG = 1.1
+
 // Tight eye socket viewBoxes so each SVG only covers ~12% x 8.5% of the portrait,
 // preventing Chromium from re-rasterizing the 1464x1479 base image on gaze/blink.
 const LEFT_BOX = { x: 454, y: 718, w: 186, h: 126 }
@@ -60,6 +68,28 @@ export function Avatar({
   const springX = useSpring(targetX, { stiffness: 180, damping: 22 })
   const springY = useSpring(targetY, { stiffness: 180, damping: 22 })
 
+  // Whole-character buoyant pointer sway (softer spring so eyes lead, head & body follow)
+  const swayTargetX = useMotionValue(0)
+  const swayTargetY = useMotionValue(0)
+  const swayTargetRotate = useMotionValue(0)
+  const swaySpringX = useSpring(swayTargetX, { stiffness: 82, damping: 14, mass: 1.1 })
+  const swaySpringY = useSpring(swayTargetY, { stiffness: 82, damping: 14, mass: 1.1 })
+  const swaySpringRotate = useSpring(swayTargetRotate, {
+    stiffness: 75,
+    damping: 14,
+    mass: 1.15,
+  })
+
+  // Ambient floating drift (gentle zero-gravity levitation)
+  const floatX = useMotionValue(0)
+  const floatY = useMotionValue(0)
+  const floatRotate = useMotionValue(0)
+
+  // Combined whole-character transform values scaled by gazeScale (1 -> 0 on dive)
+  const bodyX = useMotionValue(0)
+  const bodyY = useMotionValue(0)
+  const bodyRotate = useMotionValue(0)
+
   const irisX = useMotionValue(0)
   const irisY = useMotionValue(0)
 
@@ -67,23 +97,73 @@ export function Avatar({
   const lidYLeft = useMotionValue(-156)
   const lidYRight = useMotionValue(-156)
 
-  // Combine spring gaze with optional dive gazeScale (1 -> 0 over first 10% of dive)
+  // Ambient zero-gravity floating loop while visible
+  useEffect(() => {
+    if (!gazeEnabled || reduced) {
+      floatX.set(0)
+      floatY.set(0)
+      floatRotate.set(0)
+      return
+    }
+
+    let rafId = 0
+    const start = performance.now()
+
+    const tick = (now: number) => {
+      if (isVisibleRef.current && !blinkBlockedRef?.current) {
+        const t = (now - start) / 1000
+        floatX.set(Math.sin(t * 0.85) * FLOAT_AMP_X)
+        floatY.set(Math.sin(t * 1.25 + 0.7) * FLOAT_AMP_Y)
+        floatRotate.set(Math.sin(t * 0.72 + 1.4) * FLOAT_ROTATE_DEG)
+      }
+      rafId = requestAnimationFrame(tick)
+    }
+
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [gazeEnabled, reduced, blinkBlockedRef, floatX, floatY, floatRotate])
+
+  // Combine spring gaze & whole-character sway + float with dive gazeScale (1 -> 0)
   useEffect(() => {
     const sync = () => {
       const scale = gazeScale ? gazeScale.get() : 1
       irisX.set(springX.get() * scale)
       irisY.set(springY.get() * scale)
+      bodyX.set((swaySpringX.get() + floatX.get()) * scale)
+      bodyY.set((swaySpringY.get() + floatY.get()) * scale)
+      bodyRotate.set((swaySpringRotate.get() + floatRotate.get()) * scale)
     }
     sync()
-    const unsubX = springX.on('change', sync)
-    const unsubY = springY.on('change', sync)
-    const unsubScale = gazeScale ? gazeScale.on('change', sync) : undefined
+    const unsubs = [
+      springX.on('change', sync),
+      springY.on('change', sync),
+      swaySpringX.on('change', sync),
+      swaySpringY.on('change', sync),
+      swaySpringRotate.on('change', sync),
+      floatX.on('change', sync),
+      floatY.on('change', sync),
+      floatRotate.on('change', sync),
+      gazeScale ? gazeScale.on('change', sync) : undefined,
+    ]
     return () => {
-      unsubX()
-      unsubY()
-      unsubScale?.()
+      unsubs.forEach((unsub) => unsub?.())
     }
-  }, [springX, springY, gazeScale, irisX, irisY])
+  }, [
+    springX,
+    springY,
+    swaySpringX,
+    swaySpringY,
+    swaySpringRotate,
+    floatX,
+    floatY,
+    floatRotate,
+    gazeScale,
+    irisX,
+    irisY,
+    bodyX,
+    bodyY,
+    bodyRotate,
+  ])
 
   // Map blinkProgress 0..1 to lid Y translation
   useEffect(() => {
@@ -108,11 +188,14 @@ export function Avatar({
     return () => observer.disconnect()
   }, [])
 
-  // Gaze pointer / touch / default target handling
+  // Gaze + whole-character sway pointer / touch / default target handling
   useEffect(() => {
     if (!gazeEnabled || reduced) {
       targetX.set(0)
       targetY.set(0)
+      swayTargetX.set(0)
+      swayTargetY.set(0)
+      swayTargetRotate.set(0)
       return
     }
 
@@ -132,6 +215,13 @@ export function Avatar({
 
       targetX.set(nx * MAX_OFFSET_X)
       targetY.set(ny * MAX_OFFSET_Y)
+
+      // Whole character sways & tilts buoyantly across the window
+      const winNx = clamp((clientX - window.innerWidth / 2) / (window.innerWidth / 2), -1, 1)
+      const winNy = clamp((clientY - window.innerHeight / 2) / (window.innerHeight / 2), -1, 1)
+      swayTargetX.set(winNx * SWAY_OFFSET_X)
+      swayTargetY.set(winNy * SWAY_OFFSET_Y)
+      swayTargetRotate.set(winNx * SWAY_ROTATE_DEG)
     }
 
     const lookAtDefault = () => {
@@ -142,6 +232,9 @@ export function Avatar({
       } else {
         targetX.set(0)
         targetY.set(0)
+        swayTargetX.set(0)
+        swayTargetY.set(0)
+        swayTargetRotate.set(0)
       }
     }
 
@@ -163,6 +256,13 @@ export function Avatar({
       lookAtPoint(event.clientX, event.clientY)
     }
 
+    const handlePointerLeave = () => {
+      if (!isVisibleRef.current || blinkBlockedRef?.current) return
+      swayTargetX.set(0)
+      swayTargetY.set(0)
+      swayTargetRotate.set(0)
+    }
+
     const handleScrollOrResize = () => {
       if (defaultTargetRef?.current && isVisibleRef.current) {
         lookAtDefault()
@@ -171,6 +271,7 @@ export function Avatar({
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true })
     window.addEventListener('pointerdown', handleTouchOrDown, { passive: true })
+    document.addEventListener('mouseleave', handlePointerLeave)
     window.addEventListener('resize', handleScrollOrResize, { passive: true })
     window.addEventListener('scroll', handleScrollOrResize, { passive: true })
 
@@ -178,6 +279,7 @@ export function Avatar({
       if (idleTimer) window.clearTimeout(idleTimer)
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('pointerdown', handleTouchOrDown)
+      document.removeEventListener('mouseleave', handlePointerLeave)
       window.removeEventListener('resize', handleScrollOrResize)
       window.removeEventListener('scroll', handleScrollOrResize)
     }
@@ -189,6 +291,9 @@ export function Avatar({
     blinkBlockedRef,
     targetX,
     targetY,
+    swayTargetX,
+    swayTargetY,
+    swayTargetRotate,
   ])
 
   // Random blinking every 4 to 7 seconds while visible and not blocked
@@ -251,29 +356,44 @@ export function Avatar({
       role="img"
       aria-label="3D portrait of Hemankumar C wearing glasses"
     >
-      {/* Layer 1: Native decoded portrait image (never inside SVG to prevent GPU tile tearing) */}
-      <img
-        src={assetUrl('avatar/avatar-base.webp')}
-        alt=""
-        width={CANVAS_W}
-        height={CANVAS_H}
-        decoding="sync"
-        draggable={false}
-        className="w-full h-full block select-none pointer-events-none"
-      />
-
-      {/* Layer 2: Compact isolated left eye SVG */}
-      <svg
-        viewBox={`${LEFT_BOX.x} ${LEFT_BOX.y} ${LEFT_BOX.w} ${LEFT_BOX.h}`}
-        aria-hidden="true"
-        className="pointer-events-none absolute block overflow-hidden"
+      <motion.div
+        className="relative w-full h-full"
         style={{
-          left: `${(LEFT_BOX.x / CANVAS_W) * 100}%`,
-          top: `${(LEFT_BOX.y / CANVAS_H) * 100}%`,
-          width: `${(LEFT_BOX.w / CANVAS_W) * 100}%`,
-          height: `${(LEFT_BOX.h / CANVAS_H) * 100}%`,
+          x: bodyX,
+          y: bodyY,
+          rotate: bodyRotate,
+          transformOrigin: '50% 85%',
         }}
       >
+        {/* Layer 1: Native decoded portrait image isolated on its own GPU texture */}
+        <img
+          src={assetUrl('avatar/avatar-base.webp')}
+          alt=""
+          width={CANVAS_W}
+          height={CANVAS_H}
+          decoding="sync"
+          draggable={false}
+          style={{
+            transform: 'translateZ(0)',
+            backfaceVisibility: 'hidden',
+          }}
+          className="w-full h-full block select-none pointer-events-none"
+        />
+
+        {/* Layer 2: Compact isolated left eye SVG */}
+        <svg
+          viewBox={`${LEFT_BOX.x} ${LEFT_BOX.y} ${LEFT_BOX.w} ${LEFT_BOX.h}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute block"
+          style={{
+            left: `${(LEFT_BOX.x / CANVAS_W) * 100}%`,
+            top: `${(LEFT_BOX.y / CANVAS_H) * 100}%`,
+            width: `${(LEFT_BOX.w / CANVAS_W) * 100}%`,
+            height: `${(LEFT_BOX.h / CANVAS_H) * 100}%`,
+            transform: 'translateZ(0)',
+            backfaceVisibility: 'hidden',
+          }}
+        >
         <defs>
           <clipPath id={leftClipId}>
             <path d={EYE_PATHS.l} />
@@ -312,18 +432,20 @@ export function Avatar({
         </g>
       </svg>
 
-      {/* Layer 3: Compact isolated right eye SVG */}
-      <svg
-        viewBox={`${RIGHT_BOX.x} ${RIGHT_BOX.y} ${RIGHT_BOX.w} ${RIGHT_BOX.h}`}
-        aria-hidden="true"
-        className="pointer-events-none absolute block overflow-hidden"
-        style={{
-          left: `${(RIGHT_BOX.x / CANVAS_W) * 100}%`,
-          top: `${(RIGHT_BOX.y / CANVAS_H) * 100}%`,
-          width: `${(RIGHT_BOX.w / CANVAS_W) * 100}%`,
-          height: `${(RIGHT_BOX.h / CANVAS_H) * 100}%`,
-        }}
-      >
+        {/* Layer 3: Compact isolated right eye SVG */}
+        <svg
+          viewBox={`${RIGHT_BOX.x} ${RIGHT_BOX.y} ${RIGHT_BOX.w} ${RIGHT_BOX.h}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute block"
+          style={{
+            left: `${(RIGHT_BOX.x / CANVAS_W) * 100}%`,
+            top: `${(RIGHT_BOX.y / CANVAS_H) * 100}%`,
+            width: `${(RIGHT_BOX.w / CANVAS_W) * 100}%`,
+            height: `${(RIGHT_BOX.h / CANVAS_H) * 100}%`,
+            transform: 'translateZ(0)',
+            backfaceVisibility: 'hidden',
+          }}
+        >
         <defs>
           <clipPath id={rightClipId}>
             <path d={EYE_PATHS.r} />
@@ -361,6 +483,7 @@ export function Avatar({
           </motion.g>
         </g>
       </svg>
+      </motion.div>
     </div>
   )
 }

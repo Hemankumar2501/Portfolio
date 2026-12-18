@@ -70,7 +70,7 @@ export function Hero() {
             {/* Avatar (untransformed rest box measured by EyeDive, inner motion layer zoomed) */}
             <div
               ref={avatarRestRef}
-              className="absolute bottom-[150px] sm:bottom-0 left-1/2 -translate-x-1/2 z-20 h-[94vw] sm:h-[min(84vh,62vw)] aspect-[1464/1479] pointer-events-none"
+              className="absolute bottom-[136px] sm:bottom-[-22px] left-1/2 -translate-x-1/2 z-20 h-[96vw] sm:h-[min(86vh,63vw)] aspect-[1464/1479] pointer-events-none"
             >
               <motion.div
                 style={{
