@@ -219,7 +219,7 @@ export function Stages() {
         </div>
 
         {/* Left 5 columns on desktop, bottom 45% on mobile */}
-        <div className="page-pad relative z-10 h-full w-full max-w-[1440px] mx-auto flex flex-col justify-end lg:justify-center pb-8 lg:pb-0 pointer-events-none">
+        <div className="page-pad relative z-10 h-full w-full max-w-[1440px] mx-auto flex flex-col justify-end lg:justify-center pb-24 lg:pb-0 pointer-events-none">
           <div className="w-full lg:w-[44%] flex flex-col gap-4 lg:gap-8 pointer-events-auto">
             <h2 className="section-heading text-white text-[clamp(2.5rem,7vw,6.2rem)] lg:text-[clamp(3.5rem,8vw,8.5rem)]">
               How I work

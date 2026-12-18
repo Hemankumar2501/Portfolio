@@ -210,6 +210,7 @@ export function RawFeed({ tourismRows }: RawFeedProps) {
 
   return (
     <section
+      id="raw-feed"
       ref={sectionRef}
       aria-label="Raw review feed"
       className="relative w-full bg-pupil py-20 sm:py-28 overflow-x-clip"

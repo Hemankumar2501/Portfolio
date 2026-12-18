@@ -4,6 +4,7 @@ import { INTRO_TEXT } from '../content'
 export function Intro() {
   return (
     <section
+      id="intro"
       aria-label="About Hemankumar"
       className="page-pad flex min-h-[100svh] w-full items-center bg-pupil py-24 sm:py-32"
     >
