@@ -11,7 +11,7 @@ interface WordProps {
 }
 
 function RevealWord({ word, progress, start, end }: WordProps) {
-  const opacity = useTransform(progress, [start, end], [0.25, 1])
+  const opacity = useTransform(progress, [start, end], [0.28, 1])
   return (
     <motion.span style={{ opacity }} className="inline-block mr-[0.26em]">
       {word}
@@ -29,7 +29,7 @@ export function WordReveal({ text, className = '' }: WordRevealProps) {
   const reduced = usePrefersReducedMotion()
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 0.8', 'end 0.45'],
+    offset: ['start 0.85', 'end 0.58'],
   })
 
   const words = text.split(' ')

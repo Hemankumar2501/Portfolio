@@ -213,7 +213,7 @@ export function RawFeed({ tourismRows }: RawFeedProps) {
       id="raw-feed"
       ref={sectionRef}
       aria-label="Raw review feed"
-      className="relative w-full bg-pupil py-20 sm:py-28 overflow-x-clip"
+      className="relative z-20 w-full bg-pupil rounded-t-[40px] -mt-10 py-20 sm:py-28 overflow-x-clip"
       style={{ contain: 'layout paint' }}
     >
       {/* Dual identical tracks clipped to central glasses lens */}
