@@ -16,7 +16,14 @@ export function CompactNav() {
       const pastHero = reduced
         ? y > window.innerHeight * 0.85
         : y > window.innerHeight * 2.4
-      if (!pastHero) {
+      const recordEl = document.getElementById('record')
+      const recordRect = recordEl?.getBoundingClientRect()
+      const insideRecord =
+        recordRect !== undefined &&
+        recordRect.top <= 16 &&
+        recordRect.bottom >= window.innerHeight * 0.8
+
+      if (!pastHero || insideRecord) {
         setVisible(false)
       } else if (reduced) {
         setVisible(true)

@@ -311,40 +311,12 @@ function FrontCoverFace({
         <span>2026</span>
       </div>
 
-      <div className="relative z-10 flex flex-col items-center gap-7 pl-4">
+      <div className="relative z-10 flex flex-col items-center pl-4">
         <p className="font-display text-[clamp(2.25rem,3.6vw,3.2rem)] leading-[0.88] tracking-[0.06em] passport-foil-text">
           PROJECT
           <br />
           PASSPORT
         </p>
-
-        {/* Metallic foil dot-matrix split parallelogram emblem */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 180 148"
-          className="w-[174px] sm:w-[208px] h-auto drop-shadow-[0_1.5px_1px_rgba(12,18,52,0.72)]"
-        >
-          <defs>
-            <linearGradient id="cover-foil-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#F5F7FF" />
-              <stop offset="35%" stopColor="#B8C6F5" />
-              <stop offset="62%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#8A9CD8" />
-            </linearGradient>
-            <pattern id="passport-cover-dots" width="8" height="8" patternUnits="userSpaceOnUse">
-              <circle cx="4" cy="4" r="2.65" fill="url(#cover-foil-grad)" />
-            </pattern>
-          </defs>
-          <path
-            d="M18 10 H148 Q168 10 154 28 L112 70 H18 Q4 70 4 54 V24 Q4 10 18 10 Z"
-            fill="url(#passport-cover-dots)"
-          />
-          <path
-            d="M68 78 H162 Q176 78 176 94 V124 Q176 138 162 138 H32 Q12 138 26 120 Z"
-            fill="url(#passport-cover-dots)"
-            opacity="0.92"
-          />
-        </svg>
       </div>
 
       <div className="relative z-10 w-full flex flex-col items-center gap-2.5 pl-4">
@@ -398,15 +370,6 @@ function BackCoverFace({
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(218deg,rgba(255,255,255,0.12)_0%,transparent_48%,rgba(8,14,44,0.24)_100%)]"
       />
       <div />
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 120 100"
-        className="relative z-10 w-[76px] h-auto text-[#151F52]/80 drop-shadow-[0_1px_0_rgba(255,255,255,0.2)]"
-        fill="currentColor"
-      >
-        <path d="M12 6 H98 Q112 6 102 20 L74 46 H12 Q2 46 2 35 V17 Q2 6 12 6 Z" />
-        <path d="M46 54 H108 Q118 54 118 65 V83 Q118 94 108 94 H22 Q8 94 18 80 Z" />
-      </svg>
       <div className="relative z-10 flex flex-col items-center gap-2 pr-4">
         <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#E6ECFF]/85">
           HEMANKUMAR · PROJECT PASSPORT

@@ -30,7 +30,7 @@ const WAYPOINTS: readonly Waypoint[] = [
   {
     id: 'how-i-work',
     label: 'How I work',
-    line: 'Five steps from noise to my face in 3D.',
+    line: 'Pick a book from the shelf to open it.',
     nextHref: '#work',
     nextLabel: 'Next: Work',
   },
@@ -90,7 +90,10 @@ export function ScrollGuide() {
 
       const startY = introTop - vh * 0.5
       const endY = recordBottom - vh * 0.85
-      const show = y >= startY && y <= endY + vh * 0.15
+      const inRecordStage =
+        recordEl.getBoundingClientRect().top <= vh * 0.35 &&
+        recordEl.getBoundingClientRect().bottom >= vh * 0.35
+      const show = y >= startY && y <= endY + vh * 0.15 && !inRecordStage
 
       if (show !== lastVisibleRef.current) {
         lastVisibleRef.current = show

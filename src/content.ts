@@ -53,7 +53,7 @@ export const STAGES: StageItem[] = [
   {
     number: 3,
     title: 'Explore',
-    text: 'Look for groups before guessing at answers. These dots are sorted by colour alone.',
+    text: 'Look for groups, outliers, and real patterns before guessing at answers.',
     tools: 'Matplotlib, Power BI, EDA',
     where: 'Smart Tourism',
   },
@@ -67,7 +67,7 @@ export const STAGES: StageItem[] = [
   {
     number: 5,
     title: 'Ship',
-    text: 'Turn it into something a person can use. It was me the whole time.',
+    text: 'Turn the model and data into a clean tool anyone can actually use.',
     tools: 'React, TypeScript, FastAPI, Express, Streamlit',
     where: 'All of my projects',
   },

@@ -1,14 +1,7 @@
-import {
-  ArrowUpRight,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-} from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { KeyboardEvent } from 'react'
-import { LinkButton } from '../components/Button'
+import { ArrowUpRight, Pause, Play, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import {
   AWARD,
   COURSES,
@@ -20,537 +13,316 @@ import {
 } from '../content'
 import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion'
 
-type RecordCategory = 'Experience' | 'Education' | 'Award' | 'Courses' | 'Practice'
-
-interface DiscCreditRow {
-  label: string
-  lines: string[]
+interface RecordCardData {
+  id: string
+  category: string
+  title: string
+  subtitle: string
+  dates?: string
+  details: readonly string[]
   links?: ReadonlyArray<{ label: string; url: string }>
 }
 
-interface DiscQuote {
-  source: string
-  text: string
-}
-
-interface RecordDisc {
-  id: string
-  indexLabel: string
-  category: RecordCategory
-  titleLines: string[]
-  rimText: string
-  discVariant: 'arjun' | 'nsic' | 'education' | 'award' | 'courses' | 'practice'
-  credits: DiscCreditRow[]
-  highlights: [DiscQuote, DiscQuote]
-}
-
-const RECORD_DISCS: RecordDisc[] = [
+const RECORD_CARDS: readonly RecordCardData[] = [
   {
-    id: 'exp-arjun',
-    indexLabel: '01',
+    id: 'arjun',
     category: 'Experience',
-    titleLines: ['DATA', 'SCIENCE', 'INTERN'],
-    rimText: '01 · ARJUN VISION TECH SOLUTIONS · CHENNAI · SEP TO OCT 2024 · PYTHON · PANDAS · NUMPY · ',
-    discVariant: 'arjun',
-    credits: [
-      { label: 'Organization', lines: [EXPERIENCE[0].org] },
-      { label: 'Timeline', lines: [EXPERIENCE[0].dates] },
-      { label: 'Toolkit', lines: ['Python, Pandas, NumPy, Matplotlib'] },
-    ],
-    highlights: [
-      {
-        source: 'ARJUN VISION TECH',
-        text: '“COLLECTED AND CLEANED DATA, EXPLORED IT IN PYTHON.”',
-      },
-      {
-        source: 'CORE TOOLKIT',
-        text: '“CHARTED THE PATTERNS WITH PANDAS, NUMPY & MATPLOTLIB.”',
-      },
-    ],
+    title: 'Data Science Intern',
+    subtitle: EXPERIENCE[0].org,
+    dates: EXPERIENCE[0].dates,
+    details: [EXPERIENCE[0].detail, 'Tools: Python, Pandas, NumPy, Matplotlib'],
   },
   {
-    id: 'exp-nsic',
-    indexLabel: '02',
+    id: 'nsic',
     category: 'Experience',
-    titleLines: ['AI & ML', 'TECHNICAL', 'INTERN'],
-    rimText: '02 · NSIC TECHNICAL SERVICES CENTRE · CHENNAI · AUG TO SEP 2024 · SUPERVISED & UNSUPERVISED ML · ',
-    discVariant: 'nsic',
-    credits: [
-      { label: 'Organization', lines: [EXPERIENCE[1].org] },
-      { label: 'Timeline', lines: [EXPERIENCE[1].dates] },
-      { label: 'Focus', lines: ['Feature engineering', 'Supervised learning', 'Unsupervised models'] },
-    ],
-    highlights: [
-      {
-        source: 'NSIC CHENNAI',
-        text: '“PREPARED DATA AND FEATURES, THEN TRAINED MODELS.”',
-      },
-      {
-        source: 'MODEL EVALUATION',
-        text: '“SUPERVISED AND UNSUPERVISED WORKFLOWS END TO END.”',
-      },
-    ],
+    title: 'AI and ML Intern',
+    subtitle: EXPERIENCE[1].org,
+    dates: EXPERIENCE[1].dates,
+    details: [EXPERIENCE[1].detail, 'Focus: Feature preparation, supervised & unsupervised models'],
   },
   {
     id: 'education',
-    indexLabel: '03',
     category: 'Education',
-    titleLines: ['B.TECH', 'AI & DATA', 'SCIENCE'],
-    rimText: '03 · TAGORE ENGINEERING COLLEGE · 2022–2026 · CLASS XII COMPUTER SCIENCE & MATHS · 2020–2022 · ',
-    discVariant: 'education',
-    credits: [
-      { label: 'Degree', lines: [EDUCATION[0].degree, EDUCATION[0].dates] },
-      { label: 'College', lines: [EDUCATION[0].org] },
-      { label: 'Class XII', lines: ['CS & Maths · 2020–2022'] },
-    ],
-    highlights: [
-      {
-        source: 'TAGORE ENGINEERING COLLEGE',
-        text: '“B.TECH IN ARTIFICIAL INTELLIGENCE AND DATA SCIENCE.”',
-      },
-      {
-        source: 'FOUNDATION · 2020–2022',
-        text: '“COMPUTER SCIENCE AND MATHEMATICS IN CHENNAI.”',
-      },
+    title: 'B.Tech AI & Data Science',
+    subtitle: EDUCATION[0].org,
+    dates: EDUCATION[0].dates,
+    details: [
+      EDUCATION[0].degree,
+      `${EDUCATION[1].degree} — ${EDUCATION[1].org} (${EDUCATION[1].dates})`,
     ],
   },
   {
     id: 'award',
-    indexLabel: '04',
     category: 'Award',
-    titleLines: ['UI/UX', 'DESIGN', 'AWARD'],
-    rimText: '04 · SECOND PLACE · UI/UX DESIGN SYMPOSIUM · GOJAN SCHOOL OF BUSINESS AND TECHNOLOGY · ',
-    discVariant: 'award',
-    credits: [
-      { label: 'Placement', lines: ['Second place'] },
-      { label: 'Event', lines: ['UI/UX Design Symposium'] },
-      { label: 'Host', lines: ['Gojan School of Business and Technology'] },
-    ],
-    highlights: [
-      {
-        source: 'DESIGN SYMPOSIUM',
-        text: '“SECOND PLACE FOR INTERFACE AND USER EXPERIENCE CRAFT.”',
-      },
-      {
-        source: 'GOJAN SCHOOL',
-        text: '“RECOGNIZED FOR CLARITY, LAYOUT AND INTERACTION.”',
-      },
-    ],
+    title: 'UI/UX Design Symposium',
+    subtitle: 'Second place · Gojan School of Business and Technology',
+    details: [AWARD],
   },
   {
     id: 'courses',
-    indexLabel: '05',
     category: 'Courses',
-    titleLines: ['CLOUD &', 'DATA', 'COURSES'],
-    rimText: '05 · AWS CLF-C02 · GOOGLE CLOUD DATA ENG · GUVI & HCL BIG DATA · HP LIFE · UDEMY PYTHON · ',
-    discVariant: 'courses',
-    credits: [
-      {
-        label: 'Credentials',
-        lines: [
-          'AWS Cloud Practitioner prep',
-          'Google Cloud Data Eng.',
-          'GUVI & HCL Big Data',
-          'HP LIFE Analytics',
-          'Udemy Python Mastery',
-        ],
-      },
-    ],
-    highlights: [
-      {
-        source: 'CLOUD & BIG DATA',
-        text: '“AWS CLF-C02 PREP, GOOGLE CLOUD AND GUVI & HCL.”',
-      },
-      {
-        source: 'PYTHON & ANALYTICS',
-        text: '“DATA SCIENCE WITH HP LIFE AND PYTHON MASTERY.”',
-      },
-    ],
+    title: '5 Verified Courses',
+    subtitle: 'Cloud, Data Engineering, Analytics & Python',
+    details: COURSES,
   },
   {
     id: 'practice',
-    indexLabel: '06',
     category: 'Practice',
-    titleLines: ['CODING', 'PRACTICE', 'RECORD'],
-    rimText: '06 · LEETCODE 133 SOLVED · CODECHEF 3 STARS · CODEFORCES PUPIL · ALGORITHMS & DATA STRUCTURES · ',
-    discVariant: 'practice',
-    credits: [
-      {
-        label: 'Profiles',
-        lines: [],
-        links: PRACTICE_LINKS,
-      },
-      { label: 'Focus', lines: ['Algorithms', 'Data structures', 'Timed contests'] },
-    ],
-    highlights: [
-      {
-        source: 'COMPETITIVE & DSA',
-        text: '“133 SOLVED ON LEETCODE · 3 STARS ON CODECHEF.”',
-      },
-      {
-        source: 'CODEFORCES',
-        text: '“PUPIL RANK THROUGH REGULAR CONTEST PRACTICE.”',
-      },
-    ],
+    title: 'Competitive Coding',
+    subtitle: 'LeetCode · CodeChef · Codeforces',
+    details: ['Consistent problem solving across algorithms, data structures, and timed contests.'],
+    links: PRACTICE_LINKS,
   },
 ]
 
-const NAV_CATEGORIES: Array<{ label: RecordCategory; discId: string }> = [
-  { label: 'Experience', discId: 'exp-arjun' },
-  { label: 'Education', discId: 'education' },
-  { label: 'Award', discId: 'award' },
-  { label: 'Courses', discId: 'courses' },
-  { label: 'Practice', discId: 'practice' },
-]
+function clamp01(n: number): number {
+  return Math.max(0, Math.min(1, n))
+}
 
-function DiscArtwork({ variant }: { variant: RecordDisc['discVariant'] }) {
-  switch (variant) {
+function clamp(n: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, n))
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t
+}
+
+function easeOutCubic(t: number): number {
+  const x = clamp01(t)
+  return 1 - (1 - x) * (1 - x) * (1 - x)
+}
+
+function RecordCardVisual({ id, inModal = false }: { id: string; inModal?: boolean }): ReactNode {
+  switch (id) {
     case 'arjun':
+      // Crisp white editorial poster echoing the "LOOSE SKETCHES" card
       return (
-        <div className="relative h-full w-full rounded-full bg-[#151414] text-white overflow-hidden select-none">
-          {/* Atmospheric lower terrain band echoing The Zone of Interest disc */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-[38%] bg-[linear-gradient(180deg,rgba(21,20,20,0)_0%,rgba(28,58,40,0.62)_38%,rgba(54,104,68,0.88)_74%,rgba(22,36,26,0.96)_100%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-[10%] h-[16%] bg-[radial-gradient(ellipse_at_50%_60%,rgba(170,224,184,0.28)_0%,transparent_72%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-35 binder-grain"
-          />
-          <div className="absolute inset-x-0 top-[18%] text-center -rotate-3 px-6">
-            <p className="font-display text-[clamp(1rem,1.85vw,1.5rem)] leading-[0.92] tracking-[0.04em] text-[#ECEAE4] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-              DATA SCIENCE
-              <br />
-              INTERN
-            </p>
+        <div className="relative h-full w-full bg-[#F5F4F2] text-[#141416] p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
+          <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-[#141416]/55">
+            <span>01 · Experience</span>
+            <span>2024</span>
           </div>
-          <span className="absolute bottom-[9%] inset-x-0 text-center text-[8.5px] font-semibold tracking-[0.26em] uppercase text-white/85">
-            ARJUN VISION
-          </span>
+
+          <div className="grid grid-cols-12 gap-2.5 items-center my-auto">
+            <div className="col-span-5 aspect-square rounded-[4px] bg-[#DE4B2B] p-2.5 flex flex-col justify-between text-white">
+              <span className="font-mono text-[8px] opacity-85">SEP–OCT</span>
+              <svg viewBox="0 0 60 32" className="w-full h-auto" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <polyline points="2,26 15,16 26,20 40,8 58,12" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="40" cy="8" r="3" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <div className="col-span-7 flex flex-col leading-[0.95]">
+              <p className="font-display text-[clamp(1.05rem,1.8vw,1.6rem)] uppercase tracking-[0.01em] text-[#141416]">
+                DATA
+                <br />
+                SCIENCE
+                <br />
+                INTERN
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-end justify-between gap-2 text-[8.5px] text-[#141416]/70">
+            <span className="truncate font-medium">Arjun Vision Tech, Chennai</span>
+            <span className="font-mono shrink-0">Python</span>
+          </div>
         </div>
       )
 
     case 'nsic':
+      // Rich warm stone/espresso editorial card with crisp accessible white text
       return (
-        <div className="relative h-full w-full rounded-full bg-[#EDE7DC] overflow-hidden select-none">
-          {/* Kaleidoscopic collage-style radial disc face */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[conic-gradient(from_18deg_at_50%_50%,#203CC8_0deg,#FFB02E_58deg,#C93826_118deg,#1D1B1A_176deg,#2A4BE0_234deg,#F29E24_296deg,#203CC8_360deg)] opacity-90"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-[12%] rounded-full border-[5px] border-[#F4F2ED]/90 bg-[radial-gradient(circle_at_50%_50%,rgba(244,242,237,0.18)_0%,rgba(255,176,46,0.48)_54%,rgba(22,34,110,0.88)_100%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-[24%] rounded-full border-[3px] border-[#141312]/70 bg-[conic-gradient(from_90deg,#F4F2ED_0deg,#FFB02E_90deg,#2F4BD8_180deg,#C93826_270deg,#F4F2ED_360deg)] opacity-80"
-          />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 240 240"
-            className="absolute inset-0 h-full w-full"
-          >
-            <circle cx="120" cy="120" r="94" fill="none" stroke="#F4F3F1" strokeWidth="1.2" strokeDasharray="3 5" opacity="0.75" />
-            <circle cx="120" cy="120" r="68" fill="none" stroke="#0E0807" strokeWidth="1.4" opacity="0.45" />
-            <path d="M120 18 L128 52 L112 52 Z" fill="#F4F2ED" opacity="0.9" />
-            <path d="M214 148 L180 138 L186 154 Z" fill="#FFB02E" opacity="0.95" />
-            <path d="M26 146 L58 134 L54 152 Z" fill="#2F4BD8" opacity="0.95" />
-            <circle cx="120" cy="40" r="11" fill="#FFB02E" stroke="#0E0807" strokeWidth="1.4" />
-            <circle cx="188" cy="156" r="10" fill="#F4F3F1" stroke="#0E0807" strokeWidth="1.4" />
-            <circle cx="52" cy="156" r="11" fill="#C93826" stroke="#0E0807" strokeWidth="1.4" />
-          </svg>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-30 binder-grain"
-          />
-          <div className="absolute bottom-[12%] inset-x-0 text-center">
-            <span className="inline-block rounded-full bg-pupil/90 px-3 py-0.5 text-[8.5px] font-semibold tracking-[0.2em] uppercase text-[#F4F2ED] shadow-sm">
-              NSIC · AI &amp; ML
-            </span>
+        <div className="relative h-full w-full bg-[#695D54] text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
+          <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-white/90">
+            <span>02 · Experience</span>
+            <span>NSIC</span>
+          </div>
+
+          <div className="flex items-end justify-between gap-3 my-auto">
+            <div className="flex flex-col gap-1">
+              <p className="font-sans font-semibold text-[clamp(1rem,1.6vw,1.35rem)] leading-[1.06] uppercase tracking-[-0.01em]">
+                AI &amp; ML
+                <br />
+                INTERN
+                <br />
+                MODELS.
+              </p>
+            </div>
+            <div
+              aria-hidden="true"
+              className="w-[44%] h-[92px] sm:h-[106px] rounded-t-full bg-[linear-gradient(180deg,#3D332D_0%,#1F1916_100%)] opacity-95 flex items-center justify-center shrink-0"
+            >
+              <span className="font-mono text-[8px] tracking-[0.18em] text-white/85 rotate-90">
+                AUG–SEP 24
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between text-[8.5px] text-white/90">
+            <span className="truncate">NSIC Technical Services Centre</span>
+            <span className="font-mono shrink-0">ML</span>
           </div>
         </div>
       )
 
     case 'education':
+      // Deep espresso poster echoing the "SWANK®" card
       return (
-        <div className="relative h-full w-full rounded-full bg-[#151414] text-white overflow-hidden select-none">
-          {/* High-contrast monochrome portrait crop on lower-right echoing Uncut Gems disc */}
-          <img
-            src={assetUrl('avatar/avatar-full.webp')}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            className="pointer-events-none absolute -bottom-[8%] -right-[6%] w-[64%] h-[64%] object-cover object-top grayscale contrast-125 brightness-90 opacity-80"
-            style={{
-              WebkitMaskImage:
-                'radial-gradient(circle at 60% 55%, black 22%, rgba(0,0,0,0.6) 52%, transparent 78%)',
-              maskImage:
-                'radial-gradient(circle at 60% 55%, black 22%, rgba(0,0,0,0.6) 52%, transparent 78%)',
-            }}
-          />
+        <div className="relative h-full w-full bg-[#241612] text-[#F5EFEA] p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
           <div
             aria-hidden="true"
-            className="absolute inset-0 opacity-35 binder-grain"
+            className="pointer-events-none absolute -right-8 -top-8 w-36 h-36 rounded-full bg-[radial-gradient(circle,rgba(255,176,46,0.28)_0%,transparent_72%)]"
           />
-          <div className="absolute top-[17%] inset-x-0 text-center -rotate-12 px-5">
-            <p className="font-display text-[clamp(1.15rem,2.1vw,1.75rem)] leading-[0.9] tracking-[0.03em] text-[#ECEAE4] drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)]">
-              B.Tech AI &amp; DS
+          <div className="relative z-10 flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-white/60">
+            <span>03 · Education</span>
+            <span>2022–2026</span>
+          </div>
+
+          <div className="relative z-10 my-auto">
+            <p className="font-display text-[clamp(1.65rem,2.8vw,2.6rem)] leading-[0.88] tracking-[0.02em] uppercase text-white">
+              B.TECH AI
+            </p>
+            <p className="text-[10.5px] font-medium text-[#FFB02E] mt-1">
+              Artificial Intelligence &amp; Data Science
             </p>
           </div>
-          <div className="absolute bottom-[14%] left-[14%] text-left">
-            <p className="text-[9.5px] font-semibold tracking-[0.18em] uppercase text-white/85">
-              2022–2026
-            </p>
-            <p className="text-[8.5px] tracking-[0.14em] uppercase text-white/55">
-              TAGORE ENGG
-            </p>
+
+          <div className="relative z-10 flex items-end justify-between text-[8.5px] text-white/70">
+            <span className="truncate">Tagore Engineering College</span>
+            <span className="font-mono shrink-0">Class XII</span>
           </div>
         </div>
       )
 
     case 'award':
+      // High-contrast monochrome UI card echoing the watch wireframe card
       return (
-        <div className="relative h-full w-full rounded-full bg-[#E89B1E] text-pupil overflow-hidden select-none">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[conic-gradient(from_110deg_at_50%_50%,rgba(255,232,165,0.55),rgba(205,130,15,0.25)_35%,rgba(14,8,7,0.16)_68%,rgba(255,232,165,0.5))]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-25 binder-grain"
-          />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 200 200"
-            className="absolute inset-0 h-full w-full opacity-40"
-          >
-            <rect x="42" y="42" width="116" height="116" rx="16" fill="none" stroke="#0E0807" strokeWidth="1.5" />
-            <circle cx="100" cy="100" r="76" fill="none" stroke="#0E0807" strokeWidth="1" strokeDasharray="3 5" />
-          </svg>
-          <div className="absolute top-[19%] inset-x-0 text-center px-6">
-            <p className="font-display text-[clamp(1.05rem,1.9vw,1.55rem)] leading-[0.95] text-pupil">
-              2ND PLACE
+        <div className="relative h-full w-full bg-[#1A1B1E] text-white p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden select-none">
+          <div className="bg-white text-[#141416] rounded-[4px] h-full w-full p-3.5 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[8px] font-mono uppercase tracking-[0.12em] text-[#141416]/55">
+              <span>04 · Award</span>
+              <span>UI/UX</span>
+            </div>
+
+            <div className="grid grid-cols-12 gap-2 items-center my-auto">
+              <div className="col-span-5 flex items-center justify-center">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-[2px] border-[#141416] flex flex-col items-center justify-center leading-none">
+                  <span className="font-display text-[19px] sm:text-[22px]">2nd</span>
+                  <span className="text-[6.5px] font-bold uppercase tracking-[0.14em]">PLACE</span>
+                </div>
+              </div>
+              <div className="col-span-7 grid grid-cols-2 gap-1.5">
+                <span className="h-5 rounded-[3px] border border-[#141416]/20 bg-[#F2F2F4]" />
+                <span className="h-5 rounded-[3px] border border-[#141416]/20 bg-[#141416]" />
+                <span className="h-5 rounded-[3px] border border-[#141416]/20 bg-[#F2F2F4]" />
+                <span className="h-5 rounded-[3px] border border-[#141416]/20 bg-[#F2F2F4]" />
+              </div>
+            </div>
+
+            <p className="text-[8px] font-medium text-[#141416]/75 truncate">
+              Gojan School of Business and Technology
             </p>
           </div>
-          <span className="absolute bottom-[13%] inset-x-0 text-center text-[8.5px] font-semibold tracking-[0.2em] uppercase text-pupil/85">
-            UI/UX SYMPOSIUM
-          </span>
         </div>
       )
 
     case 'courses':
+      // Crisp Swiss white poster echoing the giant "2026" card
       return (
-        <div className="relative h-full w-full rounded-full bg-[#DCDAD4] text-[#141312] overflow-hidden select-none">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[conic-gradient(from_45deg_at_50%_50%,rgba(255,255,255,0.65),rgba(170,195,245,0.32)_25%,rgba(255,210,150,0.28)_55%,rgba(255,255,255,0.6))]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-25 binder-grain"
-          />
-          <div className="absolute top-[18%] inset-x-0 text-center px-6">
-            <p className="font-display text-[clamp(1.05rem,1.8vw,1.45rem)] leading-[0.95] text-[#141312]">
-              5 COURSES
-            </p>
+        <div className="relative h-full w-full bg-[#FAFAFA] text-[#121214] p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
+          <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-[#121214]/55">
+            <span>05 · Courses</span>
+            <span>5 Completed</span>
           </div>
-          <p className="absolute bottom-[13%] inset-x-7 text-center text-[8px] font-semibold tracking-[0.16em] uppercase text-[#141312]/75">
-            AWS · GCP · GUVI · HP · UDEMY
-          </p>
+
+          <div className="flex flex-wrap gap-1 my-auto py-1">
+            {['AWS', 'Google Cloud', 'GUVI & HCL', 'HP LIFE', 'Udemy'].map((label) => (
+              <span
+                key={label}
+                className="rounded-full border border-[#121214]/20 bg-[#F0F0F2] px-1.5 py-0.5 text-[7.8px] font-medium text-[#121214] whitespace-nowrap"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex items-end justify-between gap-2">
+            <span className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[0.82] tracking-[-0.02em] text-[#121214] tabular-nums">
+              2026
+            </span>
+            <span className="text-[8px] font-mono uppercase tracking-[0.1em] text-[#121214]/60 whitespace-nowrap">
+              Cloud · Data · Python
+            </span>
+          </div>
         </div>
       )
 
     case 'practice':
+    default:
+      // Vibrant rose-to-indigo gradient poster echoing the "NOVAGLAM" card
       return (
-        <div className="relative h-full w-full rounded-full bg-[#1F3BD0] text-white overflow-hidden select-none">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.22),transparent_58%),linear-gradient(155deg,#2F4BD8_0%,#11227D_100%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-25 binder-grain"
-          />
-          <div className="absolute top-[18%] inset-x-0 text-center px-6">
-            <p className="font-display text-[clamp(1.05rem,1.85vw,1.5rem)] leading-[0.95] text-white">
+        <div
+          className="relative h-full w-full text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none"
+          style={{
+            background:
+              'radial-gradient(circle at 75% 22%, #E882BD 0%, transparent 56%), radial-gradient(circle at 18% 82%, #7D4E7B 0%, transparent 60%), linear-gradient(135deg, #BA5A94 0%, #3E284E 100%)',
+          }}
+        >
+          <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-[0.14em] text-white/85">
+            <span>↗ Practice</span>
+            <span>DSA ↗</span>
+          </div>
+
+          <div className="my-auto text-center">
+            <p className="font-display text-[clamp(1.6rem,2.7vw,2.4rem)] leading-[0.9] tracking-[0.02em] uppercase text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.28)]">
               133 SOLVED
             </p>
+            <p className="text-[9.5px] font-medium text-white/92 mt-1">
+              CodeChef 3 Stars · Codeforces Pupil
+            </p>
           </div>
-          <p className="absolute bottom-[13%] inset-x-7 text-center text-[8.5px] font-semibold tracking-[0.16em] uppercase text-iris">
-            LEETCODE · CODECHEF · CF
-          </p>
+
+          <div className="flex items-center justify-between text-[8.5px] font-mono text-white/85">
+            <span>LeetCode</span>
+            <span>{inModal ? 'External links below' : 'Profiles inside →'}</span>
+          </div>
         </div>
       )
   }
 }
 
-interface OpticalDiscProps {
-  disc: RecordDisc
-  isCenter: boolean
-  isSpinning: boolean
-  onClick: () => void
-  className?: string
-  style?: React.CSSProperties
-}
-
-function OpticalDisc({
-  disc,
-  isCenter,
-  isSpinning,
-  onClick,
-  className = '',
-  style,
-}: OpticalDiscProps) {
-  const pathId = `rim-path-${disc.id}`
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={isCenter}
-      aria-label={`${disc.indexLabel} ${disc.category}: ${disc.titleLines.join(' ')}`}
-      style={style}
-      className={`group rounded-full cursor-pointer focus-visible:outline-cobalt ${className}`}
-    >
-      <div
-        className={`relative h-full w-full rounded-full transition-shadow duration-300 ${
-          isCenter
-            ? 'shadow-[0_32px_64px_-12px_rgba(14,8,7,0.42),0_10px_24px_-6px_rgba(14,8,7,0.22)]'
-            : 'shadow-[0_20px_42px_-10px_rgba(14,8,7,0.32)] group-hover:shadow-[0_26px_48px_-10px_rgba(14,8,7,0.4)]'
-        }`}
-      >
-        {/* Disc body with real transparent center spindle hole cutout */}
-        <div
-          style={{
-            WebkitMaskImage: 'radial-gradient(circle, transparent 10.6%, black 11%)',
-            maskImage: 'radial-gradient(circle, transparent 10.6%, black 11%)',
-          }}
-          className="relative h-full w-full rounded-full overflow-hidden ring-1 ring-black/25 bg-[#151414]"
-        >
-          {/* Outer metallic polycarbonate silver rim (unprinted disc margin) */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-[conic-gradient(from_25deg,#E2E0DC,#8F8D88_65deg,#F7F6F3_145deg,#7A7873_225deg,#E5E3DF_310deg,#E2E0DC_360deg)]"
-          />
-
-          {/* SPINNING PRINTED LAYER: rotates smoothly like a record under studio lights */}
-          <div
-            className={`absolute inset-[2.2%] rounded-full overflow-hidden ${
-              isSpinning ? 'animate-record-spin' : ''
-            }`}
-          >
-            <DiscArtwork variant={disc.discVariant} />
-
-            {/* Concentric vinyl / CD micro-grooves across the surface */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full opacity-55"
-              style={{
-                backgroundImage:
-                  'repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 1px, rgba(0,0,0,0.05) 1.5px, transparent 3px)',
-              }}
-            />
-
-            {/* Curved perimeter copyright / record text (rotates visibly with the disc) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 200 200"
-              className="pointer-events-none absolute inset-0 h-full w-full"
-            >
-              <defs>
-                <path
-                  id={pathId}
-                  d="M 100,100 m -90,0 a 90,90 0 1,1 180,0 a 90,90 0 1,1 -180,0"
-                />
-              </defs>
-              <text
-                fill={
-                  disc.discVariant === 'award' || disc.discVariant === 'courses'
-                    ? 'rgba(17,16,16,0.62)'
-                    : 'rgba(244,243,241,0.58)'
-                }
-                fontSize="4.6"
-                fontWeight="600"
-                letterSpacing="1.35"
-              >
-                <textPath href={`#${pathId}`} startOffset="0%">
-                  {disc.rimText}
-                </textPath>
-              </text>
-            </svg>
-
-            {/* Mirror-silver inner matrix ring (r = 25% to 33%) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[34%] h-[34%] rounded-full border border-white/40 bg-[conic-gradient(from_0deg,#C8C6C1,#FFFFFF_45deg,#8F8D88_110deg,#ECEAE6_180deg,#7F7D78_255deg,#D5D3CE_320deg,#C8C6C1)] shadow-[inset_0_0_6px_rgba(0,0,0,0.35)]"
-            >
-              {/* Tiny stamped hub ticks so spin is unmistakably crisp */}
-              <div className="absolute inset-[10%] rounded-full border border-dashed border-black/25" />
-            </div>
-          </div>
-
-          {/* STATIONARY STUDIO LIGHTING: anisotropic CD rainbow sheen & fixed specular wedges */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full mix-blend-screen opacity-80"
-            style={{
-              background:
-                'conic-gradient(from 32deg at 50% 50%, transparent 0deg, rgba(255,255,255,0.28) 16deg, rgba(145,210,255,0.2) 28deg, rgba(255,165,230,0.16) 38deg, transparent 58deg, transparent 178deg, rgba(255,255,255,0.24) 196deg, rgba(255,228,150,0.16) 210deg, transparent 234deg)',
-            }}
-          />
-
-          {/* Subtle radial gloss curve from top-left studio softbox */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_28%_22%,rgba(255,255,255,0.22)_0%,transparent_48%)]"
-          />
-
-          {/* Stationary 3D translucent polycarbonate clamping hub */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[27.5%] h-[27.5%] rounded-full border border-white/60 bg-[radial-gradient(circle,rgba(248,247,244,0.25)_0%,rgba(210,207,201,0.48)_65%,rgba(255,255,255,0.68)_100%)] backdrop-blur-[2px] shadow-[inset_1px_1px_4px_rgba(255,255,255,0.7),inset_-1px_-1px_6px_rgba(0,0,0,0.3)]"
-          >
-            {/* Raised inner stacking ring */}
-            <div className="absolute inset-[16.5%] rounded-full border-[2px] border-white/80 shadow-[0_1px_3px_rgba(0,0,0,0.35),inset_0_1px_2px_rgba(0,0,0,0.28)]" />
-          </div>
-
-          {/* Outer bevel rim highlight & bottom shadow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.72),inset_-1.5px_-1.5px_4px_rgba(0,0,0,0.48)]"
-          />
-        </div>
-
-        {/* Crisp inner spindle hole bevel */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[11.2%] h-[11.2%] rounded-full border border-black/30 shadow-[inset_0_2px_5px_rgba(0,0,0,0.28)]"
-        />
-      </div>
-    </button>
-  )
-}
-
-function wrappedOffset(index: number, activeIndex: number, total: number): number {
-  let diff = index - activeIndex
-  if (diff > total / 2) diff -= total
-  if (diff < -total / 2) diff += total
-  return diff
-}
-
 export function Record() {
-  const [activeIndex, setActiveIndex] = useState(1) // Starts on vibrant center disc (02 NSIC)
-  const [paused, setPaused] = useState(false)
+  const sectionRef = useRef<HTMLElement>(null)
+  const wordTopRef = useRef<HTMLDivElement>(null)
+  const wordBottomRef = useRef<HTMLDivElement>(null)
+  const centerNoteRef = useRef<HTMLParagraphElement>(null)
+  const cardRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const rangeRef = useRef<HTMLInputElement>(null)
+  const progressBarRef = useRef<HTMLDivElement>(null)
+  const stageLabelRef = useRef<HTMLSpanElement>(null)
+
+  const targetPRef = useRef(0)
+  const currentPRef = useRef(0)
+  const autoPlayRef = useRef(false)
+  const speedRef = useRef<0.5 | 1 | 1.8>(1)
+  const metricsRef = useRef({ vw: 1440, vh: 900 })
+
+  const [selectedCard, setSelectedCard] = useState<RecordCardData | null>(null)
   const [indexOpen, setIndexOpen] = useState(false)
+  const [autoPlay, setAutoPlay] = useState(false)
+  const [speed, setSpeed] = useState<0.5 | 1 | 1.8>(1)
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
   )
   const reduced = usePrefersReducedMotion()
+
+  useEffect(() => {
+    autoPlayRef.current = autoPlay
+  }, [autoPlay])
+
+  useEffect(() => {
+    speedRef.current = speed
+  }, [speed])
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
@@ -560,541 +332,618 @@ export function Record() {
     return () => mq.removeEventListener('change', sync)
   }, [])
 
-  const activeDisc = RECORD_DISCS[activeIndex] ?? RECORD_DISCS[0]
-  const spinningActive = !paused && !reduced
+  const applyFrame = useCallback((pRaw: number) => {
+    const p = clamp01(pRaw)
+    const { vw, vh } = metricsRef.current
 
-  const stepDisc = useCallback((delta: number) => {
-    setActiveIndex((prev) => (prev + delta + RECORD_DISCS.length) % RECORD_DISCS.length)
+    // Sync subtle progress scrubber without React re-renders
+    if (rangeRef.current) {
+      rangeRef.current.value = String(Math.round(p * 1000))
+    }
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`
+    }
+    if (stageLabelRef.current) {
+      stageLabelRef.current.textContent =
+        p < 0.14 ? 'INTRO' : p < 0.61 ? 'RIBBON' : 'ARCHIVE GRID'
+    }
+
+    // 1. Split Monumental Typography: "RECORD IN" & "MOTION" (legible on entry, zero sub-caption collision!)
+    const titleIn = easeOutCubic(clamp01(p / 0.18))
+    const titleParallax = clamp01((p - 0.16) / 0.5)
+    const titleFade = p < 0.52 ? 1 : 1 - clamp01((p - 0.52) / 0.1)
+
+    if (wordTopRef.current) {
+      const xVw = lerp(-28, -6, titleIn) + titleParallax * 46
+      wordTopRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, -94px, 0)`
+      wordTopRef.current.style.opacity = titleFade.toFixed(3)
+    }
+    if (wordBottomRef.current) {
+      const xVw = lerp(28, 6, titleIn) - titleParallax * 46
+      wordBottomRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, 94px, 0)`
+      wordBottomRef.current.style.opacity = titleFade.toFixed(3)
+    }
+    if (centerNoteRef.current) {
+      const noteOp = clamp01((p + 0.04) / 0.08) * (1 - clamp01((p - 0.5) / 0.1))
+      centerNoteRef.current.style.opacity = noteOp.toFixed(3)
+    }
+
+    // 2. Card dimensions for both 3D Ribbon & final 3×2 Grid
+    const cardW = Math.min(340, Math.max(230, vw * 0.232))
+    const cardH = cardW * 0.625
+    const gap = Math.min(26, Math.max(16, vw * 0.018))
+    const total = RECORD_CARDS.length
+
+    const rt = clamp01((p - 0.08) / 0.54) // Ribbon phase 0..1
+    const bell = Math.sin(Math.PI * clamp01((rt - 0.1) / 0.8))
+    const focus = lerp(-1.1, total + 0.7, rt)
+
+    for (let i = 0; i < total; i += 1) {
+      const el = cardRefs.current[i]
+      if (!el) continue
+
+      el.style.width = `${cardW.toFixed(1)}px`
+      el.style.height = `${cardH.toFixed(1)}px`
+
+      const col = i % 3
+      const row = Math.floor(i / 3)
+      const gridX = (col - 1) * (cardW + gap)
+      const gridY = (row - 0.5) * (cardH + gap) + 8
+
+      if (p < 0.61) {
+        // ACT 2: Swooping 3D Curved Ribbon across viewport center
+        const d = i - focus
+        const x = d * (cardW * 0.85)
+        const curveLift = -d * d * 20
+        const waveY = lerp(vh * 0.22, -vh * 0.36, rt) + d * lerp(-18, -26, rt)
+        const y = waveY + curveLift
+        const swell = bell * Math.exp(-d * d * 0.26)
+        const scale = 0.64 + swell * 0.72
+        const z = swell * 180 - Math.abs(d) * 52
+        const rotY = clamp(d * -24, -46, 46)
+        const rotZ = clamp(d * -3.5, -14, 14) + (0.5 - rt) * 5
+        const op =
+          p < 0.08
+            ? 0
+            : clamp01((p - 0.08) / 0.06) *
+              (1 - clamp01((p - 0.56) / 0.05)) *
+              (Math.abs(x) > vw * 0.78 ? 0 : 1)
+
+        el.style.transform = `perspective(1400px) translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+        el.style.opacity = op.toFixed(3)
+        el.style.zIndex = String(Math.round(50 - Math.abs(d) * 8))
+        el.style.pointerEvents = op > 0.25 ? 'auto' : 'none'
+      } else {
+        // ACT 3: Immediate Staggered 3D Drop-In to Dead-Symmetric 3×2 Grid (ZERO slicing!)
+        const dropStart = 0.61 + i * 0.025
+        const dropEnd = dropStart + 0.16
+        const dt = easeOutCubic(clamp01((p - dropStart) / (dropEnd - dropStart)))
+
+        const x = gridX
+        const y = lerp(gridY - vh * 0.34, gridY, dt)
+        const rotX = lerp(-20, 0, dt)
+        const rotY = lerp((col - 1) * -8, 0, dt)
+        const scale = lerp(0.92, 1, dt)
+        const op = clamp01(dt * 1.4)
+
+        el.style.transform = `perspective(1400px) translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+        el.style.opacity = op.toFixed(3)
+        el.style.zIndex = String(10 + i)
+        el.style.pointerEvents = dt > 0.2 ? 'auto' : 'none'
+      }
+    }
   }, [])
 
-  const selectById = useCallback((id: string) => {
-    const idx = RECORD_DISCS.findIndex((d) => d.id === id)
-    if (idx !== -1) setActiveIndex(idx)
-  }, [])
+  // Main silky damped RAF scroll/autoplay engine
+  useEffect(() => {
+    if (!isDesktop || reduced) return
 
-  const handleStageKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === 'ArrowRight') {
-        event.preventDefault()
-        stepDisc(1)
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault()
-        stepDisc(-1)
-      } else if (event.key === ' ') {
-        event.preventDefault()
-        setPaused((p) => !p)
+    let rafId = 0
+    let lastTime = performance.now()
+
+    const measureScroll = () => {
+      metricsRef.current = { vw: window.innerWidth, vh: window.innerHeight }
+      const section = sectionRef.current
+      if (!section) return
+      if (autoPlayRef.current) return
+      const rect = section.getBoundingClientRect()
+      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight)
+      targetPRef.current = clamp01(-rect.top / maxScroll)
+    }
+
+    const tick = (now: number) => {
+      const dtSec = Math.min(0.05, (now - lastTime) / 1000)
+      lastTime = now
+
+      if (autoPlayRef.current) {
+        const next = targetPRef.current + dtSec * 0.085 * speedRef.current
+        targetPRef.current = next >= 1 ? 0 : next
+      }
+
+      // Smooth exponential damping — adjustable responsiveness by speed selector!
+      const damp = speedRef.current === 0.5 ? 4.2 : speedRef.current === 1.8 ? 11.5 : 7.5
+      const k = 1 - Math.exp(-damp * dtSec)
+      currentPRef.current += (targetPRef.current - currentPRef.current) * k
+      if (Math.abs(targetPRef.current - currentPRef.current) < 0.00025) {
+        currentPRef.current = targetPRef.current
+      }
+
+      applyFrame(currentPRef.current)
+      rafId = requestAnimationFrame(tick)
+    }
+
+    measureScroll()
+    currentPRef.current = targetPRef.current
+    applyFrame(currentPRef.current)
+
+    const stopAutoOnWheel = () => {
+      if (autoPlayRef.current) {
+        autoPlayRef.current = false
+        setAutoPlay(false)
+      }
+    }
+
+    window.addEventListener('scroll', measureScroll, { passive: true })
+    window.addEventListener('wheel', stopAutoOnWheel, { passive: true })
+    window.addEventListener('resize', measureScroll, { passive: true })
+    rafId = requestAnimationFrame(tick)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', measureScroll)
+      window.removeEventListener('wheel', stopAutoOnWheel)
+      window.removeEventListener('resize', measureScroll)
+    }
+  }, [isDesktop, reduced, applyFrame])
+
+  const jumpToProgress = useCallback(
+    (p: number) => {
+      const clamped = clamp01(p)
+      targetPRef.current = clamped
+      const section = sectionRef.current
+      if (!section || !isDesktop || reduced) return
+      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight)
+      const top = section.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({
+        top: top + maxScroll * clamped,
+        behavior: 'smooth',
+      })
+    },
+    [isDesktop, reduced],
+  )
+
+  const handleScrub = useCallback(
+    (value: number) => {
+      setAutoPlay(false)
+      autoPlayRef.current = false
+      const p = clamp01(value / 1000)
+      targetPRef.current = p
+      const section = sectionRef.current
+      if (section && isDesktop && !reduced) {
+        const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight)
+        const top = section.getBoundingClientRect().top + window.scrollY
+        window.scrollTo({ top: top + maxScroll * p, behavior: 'auto' })
       }
     },
-    [stepDisc],
+    [isDesktop, reduced],
   )
 
-  const transitionClass = useMemo(
-    () =>
-      reduced
-        ? ''
-        : 'transition-[left,top,width,height,transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-    [reduced],
-  )
+  useEffect(() => {
+    if (!selectedCard && !indexOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelectedCard(null)
+        setIndexOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selectedCard, indexOpen])
+
+  // Static clean gallery grid fallback (Mobile < 1024px OR reduced-motion)
+  if (!isDesktop || reduced) {
+    return (
+      <section
+        id="record"
+        data-surface="white"
+        aria-label="Record"
+        className="page-pad relative w-full bg-[#C0C1C4] text-[#171719] py-16 sm:py-24 overflow-x-clip"
+      >
+        <div className="max-w-[1160px] mx-auto flex flex-col gap-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#171719]/15 pb-6">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#171719]/60 mb-1">
+                Archive · 2020–2026
+              </p>
+              <h2 className="font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-[0.88] text-[#171719] uppercase">
+                Record in motion
+              </h2>
+            </div>
+
+            <a
+              href={assetUrl(PERSON.resumePath)}
+              download="Hemankumar_C_Resume.pdf"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#171719] text-white px-5 text-[13.5px] font-medium no-underline hover:bg-[#2F4BD8] transition-colors"
+            >
+              Download resume
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {RECORD_CARDS.map((card) => (
+              <button
+                key={card.id}
+                type="button"
+                aria-label={`${card.category}: ${card.title}`}
+                onClick={() => setSelectedCard(card)}
+                className="group aspect-[16/10] rounded-[6px] overflow-hidden shadow-[0_14px_30px_-12px_rgba(0,0,0,0.28)] cursor-pointer text-left transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-cobalt"
+              >
+                <RecordCardVisual id={card.id} />
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#171719]/75 pt-2">
+            {PRACTICE_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#2F4BD8]"
+              >
+                {link.label}
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {selectedCard ? (
+          <RecordDetailModal card={selectedCard} onClose={() => setSelectedCard(null)} />
+        ) : null}
+      </section>
+    )
+  }
 
   return (
     <section
       id="record"
+      ref={sectionRef}
       data-surface="white"
       aria-label="Record"
-      className="page-pad relative w-full bg-[#F4F3F1] text-[#111010] py-16 sm:py-24 overflow-hidden"
+      className="relative w-full h-[360svh] bg-[#C0C1C4] text-[#171719]"
     >
-      <div className="max-w-[1440px] mx-auto">
-        <h2 className="sr-only">Record</h2>
-
-        {/* A24-style Top Navigation & Resume Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-8 sm:pb-10 border-b border-[#111010]/12">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span className="font-display text-[22px] tracking-[0.04em] text-[#111010]">
-              RECORD
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#C0C1C4] flex flex-col justify-between">
+        {/* Top Minimal Chrome (mirrors reference layout) */}
+        <div className="page-pad relative z-40 flex items-center justify-between pt-5 sm:pt-6">
+          <div className="flex items-center gap-4">
+            <span className="font-display text-[17px] tracking-[0.04em] text-[#171719] uppercase">
+              Record
             </span>
-            <nav aria-label="Record categories" className="flex flex-wrap items-center gap-1 sm:gap-2">
-              {NAV_CATEGORIES.map((item) => {
-                const isCatActive = activeDisc.category === item.label
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={() => selectById(item.discId)}
-                    className={`min-h-[36px] rounded-full px-3 text-[13px] transition-colors cursor-pointer ${
-                      isCatActive
-                        ? 'bg-[#111010] text-white font-medium'
-                        : 'text-[#111010]/70 hover:text-[#111010] hover:bg-black/5'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                )
-              })}
-
-              <button
-                type="button"
-                aria-expanded={indexOpen}
-                aria-controls="record-full-index"
-                onClick={() => setIndexOpen((open) => !open)}
-                className={`min-h-[36px] inline-flex items-center gap-1 rounded-full px-3 text-[13px] font-medium border transition-colors cursor-pointer ${
-                  indexOpen
-                    ? 'border-[#111010] bg-[#111010] text-white'
-                    : 'border-[#111010]/20 text-[#111010] hover:border-[#111010]'
-                }`}
-              >
-                Index
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    indexOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-            </nav>
+            <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#171719]/55">
+              2020 — 2026
+            </span>
           </div>
 
-          <LinkButton
-            href={assetUrl(PERSON.resumePath)}
-            download="Hemankumar_C_Resume.pdf"
-            variant="pupil-on-white"
-            className="text-[14px] px-5"
-          >
-            Download resume (PDF)
-          </LinkButton>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIndexOpen((o) => !o)}
+              className="min-h-[34px] rounded-full border border-[#171719]/28 bg-white/30 px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#171719] hover:bg-white/65 transition-colors cursor-pointer"
+            >
+              {indexOpen ? 'Close Index' : 'Index'}
+            </button>
+            <a
+              href={assetUrl(PERSON.resumePath)}
+              download="Hemankumar_C_Resume.pdf"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#171719] text-white px-4 text-[11px] font-semibold uppercase tracking-[0.12em] no-underline hover:bg-[#2F4BD8] transition-colors"
+            >
+              Resume PDF
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
 
-        {/* Optional Expandable Full Index Table (toggled by "Index v") */}
-        {indexOpen ? (
-          <div
-            id="record-full-index"
-            className="my-8 rounded-[20px] border border-[#111010]/15 bg-white/80 p-5 sm:p-8"
-          >
-            <div className="flex items-center justify-between gap-4 mb-4">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111010]/60">
-                Complete Record Index
-              </p>
-              <button
-                type="button"
-                onClick={() => setIndexOpen(false)}
-                className="text-[13px] font-medium text-[#111010] underline underline-offset-4 hover:text-cobalt cursor-pointer"
-              >
-                Close index
-              </button>
+        {/* Central 3D Scroll Stage (no preserve-3d parent so cards never slice through each other!) */}
+        <div className="relative flex-1 w-full overflow-hidden">
+          {/* Monumental Parting Display Typography ("RECORD IN" / "MOTION") */}
+          <div className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0 overflow-hidden">
+            <div
+              ref={wordTopRef}
+              className="absolute font-sans font-medium text-[clamp(3.8rem,8.4vw,7.4rem)] leading-[0.86] tracking-[-0.04em] text-[#222224] whitespace-nowrap will-change-transform"
+            >
+              RECORD IN
             </div>
-
-            <table className="w-full border-collapse text-left text-[15px]">
-              <tbody>
-                {EXPERIENCE.map((item, idx) => (
-                  <tr
-                    key={item.role}
-                    className={`${idx === 0 ? 'border-t' : ''} border-b border-[#111010]/15 align-top`}
-                  >
-                    <th scope="row" className="py-4 pr-6 w-[30%] font-normal text-[#111010]/65">
-                      {idx === 0 ? (
-                        <span className="block font-semibold text-[#111010] mb-0.5">Experience</span>
-                      ) : null}
-                      {item.dates}
-                    </th>
-                    <td className="py-4">
-                      <p className="font-semibold text-[#111010]">
-                        {item.role}, {item.org}
-                      </p>
-                      <p className="text-[#111010]/70 mt-0.5">{item.detail}</p>
-                    </td>
-                  </tr>
-                ))}
-
-                {EDUCATION.map((item, idx) => (
-                  <tr key={item.degree} className="border-b border-[#111010]/15 align-top">
-                    <th scope="row" className="py-4 pr-6 font-normal text-[#111010]/65">
-                      {idx === 0 ? (
-                        <span className="block font-semibold text-[#111010] mb-0.5">Education</span>
-                      ) : null}
-                      {item.dates}
-                    </th>
-                    <td className="py-4">
-                      <p className="font-semibold text-[#111010]">{item.degree}</p>
-                      <p className="text-[#111010]/70 mt-0.5">{item.org}</p>
-                    </td>
-                  </tr>
-                ))}
-
-                <tr className="border-b border-[#111010]/15 align-top">
-                  <th scope="row" className="py-4 pr-6 font-semibold text-[#111010]">
-                    Award
-                  </th>
-                  <td className="py-4 text-[#111010]">{AWARD}</td>
-                </tr>
-
-                <tr className="border-b border-[#111010]/15 align-top">
-                  <th scope="row" className="py-4 pr-6 font-semibold text-[#111010]">
-                    Courses
-                  </th>
-                  <td className="py-4">
-                    <ul className="flex flex-col gap-1.5 text-[#111010]">
-                      {COURSES.map((course) => (
-                        <li key={course}>{course}</li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-
-                <tr className="border-b border-[#111010]/15 align-top">
-                  <th scope="row" className="py-4 pr-6 font-semibold text-[#111010]">
-                    Practice
-                  </th>
-                  <td className="py-4">
-                    <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                      {PRACTICE_LINKS.map((link) => (
-                        <li key={link.label}>
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#111010] underline underline-offset-4 hover:text-cobalt"
-                          >
-                            {link.label}
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <p
+              ref={centerNoteRef}
+              className="absolute text-center text-[10px] font-mono uppercase tracking-[0.14em] leading-[1.35] text-[#171719]/62 max-w-[30ch]"
+            >
+              Internships, degree, award &amp; practice
+              <br />
+              scroll to control speed
+            </p>
+            <div
+              ref={wordBottomRef}
+              className="absolute font-sans font-medium text-[clamp(3.8rem,8.4vw,7.4rem)] leading-[0.86] tracking-[-0.04em] text-[#222224] whitespace-nowrap will-change-transform"
+            >
+              MOTION
+            </div>
           </div>
-        ) : null}
 
-        {/* Desktop A24 Optical Disc Stage */}
-        {isDesktop ? (
-          <div
-            tabIndex={0}
-            onKeyDown={handleStageKeyDown}
-            aria-label="Interactive record disc showcase. Use Left and Right arrow keys to cycle records, or Space to pause spin."
-            className="relative mt-8 min-h-[640px] xl:min-h-[680px] focus-visible:outline-cobalt"
-          >
-            {/* Top-Left Credit Sheet */}
-            <div className="relative z-30 w-[252px] xl:w-[276px] pt-1">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#111010]/55 mb-1.5 tabular-nums">
-                {activeDisc.indexLabel} · {activeDisc.category}
-              </p>
-              <h3 className="font-display text-[clamp(1.9rem,2.8vw,2.55rem)] leading-[0.92] tracking-[0.015em] text-[#111010] uppercase mb-4">
-                {activeDisc.titleLines.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-              </h3>
-
-              <dl className="flex flex-col">
-                {activeDisc.credits.map((row) => (
-                  <div
-                    key={row.label}
-                    className="border-t border-[#111010]/30 py-1.5 grid grid-cols-12 gap-2 items-start text-[11px] leading-[1.35]"
-                  >
-                    <dt className="col-span-5 uppercase tracking-[0.1em] text-[#111010]/55 font-medium">
-                      {row.label}
-                    </dt>
-                    <dd className="col-span-7 text-right font-medium text-[#111010]">
-                      {row.links ? (
-                        <ul className="flex flex-col items-end gap-1">
-                          {row.links.map((link) => (
-                            <li key={link.label}>
-                              <a
-                                href={link.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-0.5 underline underline-offset-2 hover:text-cobalt"
-                              >
-                                {link.label}
-                                <ArrowUpRight className="w-3 h-3" />
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        row.lines.map((line) => (
-                          <span key={line} className="block">
-                            {line}
-                          </span>
-                        ))
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            {/* Diagonal Sweeping Disc Arc */}
-            <div className="absolute inset-0 pointer-events-none">
-              {RECORD_DISCS.map((disc, idx) => {
-                const offset = wrappedOffset(idx, activeIndex, RECORD_DISCS.length)
-
-                let layoutStyle: React.CSSProperties = {
-                  left: '115%',
-                  top: '15%',
-                  width: '220px',
-                  height: '220px',
-                  transform: 'translate(-50%, -50%) rotate(28deg) scale(0.7)',
+          {/* 6 Interactive 3D Cards riding Ribbon → Dropping into 3×2 Grid */}
+          <div className="absolute inset-0">
+            {RECORD_CARDS.map((card, i) => (
+              <button
+                key={card.id}
+                ref={(el) => {
+                  cardRefs.current[i] = el
+                }}
+                type="button"
+                onClick={() => setSelectedCard(card)}
+                aria-label={`${card.category}: ${card.title}`}
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '50%',
                   opacity: 0,
-                  zIndex: 5,
-                  pointerEvents: 'none',
-                }
-
-                if (offset === -2) {
-                  layoutStyle = {
-                    left: '0%',
-                    top: '79%',
-                    width: 'clamp(135px, 13vw, 185px)',
-                    height: 'clamp(135px, 13vw, 185px)',
-                    transform: 'translate(-50%, -50%) rotate(-24deg)',
-                    opacity: 0.72,
-                    zIndex: 10,
-                    pointerEvents: 'auto',
-                  }
-                } else if (offset === -1) {
-                  layoutStyle = {
-                    left: '28%',
-                    top: '70%',
-                    width: 'clamp(195px, 19.5vw, 270px)',
-                    height: 'clamp(195px, 19.5vw, 270px)',
-                    transform: 'translate(-50%, -50%) rotate(-12deg)',
-                    opacity: 0.96,
-                    zIndex: 20,
-                    pointerEvents: 'auto',
-                  }
-                } else if (offset === 0) {
-                  layoutStyle = {
-                    left: '56%',
-                    top: '46%',
-                    width: 'clamp(300px, 28vw, 405px)',
-                    height: 'clamp(300px, 28vw, 405px)',
-                    transform: 'translate(-50%, -50%) rotate(0deg)',
-                    opacity: 1,
-                    zIndex: 30,
-                    pointerEvents: 'auto',
-                  }
-                } else if (offset === 1) {
-                  layoutStyle = {
-                    left: '90%',
-                    top: '23%',
-                    width: 'clamp(245px, 24vw, 340px)',
-                    height: 'clamp(245px, 24vw, 340px)',
-                    transform: 'translate(-50%, -50%) rotate(16deg)',
-                    opacity: 0.96,
-                    zIndex: 22,
-                    pointerEvents: 'auto',
-                  }
-                }
-
-                return (
-                  <OpticalDisc
-                    key={disc.id}
-                    disc={disc}
-                    isCenter={offset === 0}
-                    isSpinning={offset === 0 && spinningActive}
-                    onClick={() => setActiveIndex(idx)}
-                    style={layoutStyle}
-                    className={`absolute ${transitionClass}`}
-                  />
-                )
-              })}
-            </div>
-
-            {/* Bottom Centered Highlights + Disc & Spin Controls */}
-            <div className="absolute bottom-0 left-[56%] -translate-x-1/2 z-30 w-full max-w-[560px] flex flex-col items-center gap-5">
-              <div className="grid grid-cols-2 gap-8 w-full text-center">
-                {activeDisc.highlights.map((quote) => (
-                  <div key={quote.source} className="flex flex-col items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className="text-[11px] tracking-[0.2em] text-[#111010]"
-                    >
-                      ★★★★★
-                    </span>
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#111010]/55">
-                      {quote.source}
-                    </span>
-                    <p className="text-[12px] font-semibold leading-[1.3] tracking-[0.02em] text-[#111010] max-w-[26ch]">
-                      {quote.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => stepDisc(-1)}
-                  aria-label="Previous record disc"
-                  className="w-10 h-10 rounded-full border border-[#111010]/20 flex items-center justify-center text-[#111010] hover:bg-[#111010] hover:text-white transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <div className="flex items-center gap-1.5">
-                  {RECORD_DISCS.map((disc, idx) => (
-                    <button
-                      key={disc.id}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      aria-label={`Select record ${disc.indexLabel}: ${disc.category}`}
-                      className={`h-2 rounded-full transition-all cursor-pointer ${
-                        idx === activeIndex
-                          ? 'w-7 bg-[#111010]'
-                          : 'w-2 bg-[#111010]/25 hover:bg-[#111010]/50'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => stepDisc(1)}
-                  aria-label="Next record disc"
-                  className="w-10 h-10 rounded-full border border-[#111010]/20 flex items-center justify-center text-[#111010] hover:bg-[#111010] hover:text-white transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-                {!reduced ? (
-                  <button
-                    type="button"
-                    onClick={() => setPaused((p) => !p)}
-                    aria-pressed={paused}
-                    aria-label={paused ? 'Spin record disc' : 'Pause record spin'}
-                    className="ml-1 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#111010]/20 px-3.5 text-[12px] font-medium text-[#111010] hover:bg-[#111010] hover:text-white transition-colors cursor-pointer"
-                  >
-                    {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-                    {paused ? 'Spin' : 'Pause'}
-                  </button>
-                ) : null}
-              </div>
-            </div>
+                  willChange: 'transform, opacity',
+                }}
+                className="group rounded-[4px] overflow-hidden shadow-[0_22px_50px_-14px_rgba(12,12,16,0.42)] hover:shadow-[0_28px_60px_-12px_rgba(12,12,16,0.58)] cursor-pointer text-left focus-visible:outline-cobalt"
+              >
+                <RecordCardVisual id={card.id} />
+              </button>
+            ))}
           </div>
-        ) : (
-          /* Mobile & Tablet Gallery Stage (< lg) */
-          <div className="mt-8 flex flex-col items-center gap-8">
-            <div className="flex items-center justify-center gap-4 w-full">
-              <button
-                type="button"
-                onClick={() => stepDisc(-1)}
-                aria-label="Previous record disc"
-                className="w-11 h-11 rounded-full border border-[#111010]/20 flex items-center justify-center text-[#111010] hover:bg-[#111010] hover:text-white transition-colors shrink-0 cursor-pointer"
+        </div>
+
+        {/* Bottom Minimal Bar + Scroll Speed / Scrub Controller */}
+        <div className="page-pad relative z-40 pb-5 pt-2 flex items-center justify-between gap-4">
+          <p className="hidden md:block text-[10.5px] leading-[1.35] text-[#171719]/65 max-w-[30ch]">
+            Scroll slowly or drag the timeline to glide through all six milestones. Click any card for full details.
+          </p>
+
+          {/* Minimal Speed & Scrub Control Pill */}
+          <div className="mx-auto md:mx-0 flex items-center gap-3 rounded-full bg-[#171719]/8 border border-[#171719]/16 backdrop-blur-xs px-3.5 py-1.5">
+            <button
+              type="button"
+              onClick={() => setAutoPlay((v) => !v)}
+              aria-label={autoPlay ? 'Pause auto glide' : 'Play auto glide'}
+              className="w-7 h-7 rounded-full bg-[#171719] text-white flex items-center justify-center hover:bg-[#2F4BD8] transition-colors cursor-pointer shrink-0"
+            >
+              {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 ml-0.5" />}
+            </button>
+
+            <div className="flex items-center gap-2">
+              <span
+                ref={stageLabelRef}
+                className="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#171719]/75 w-[86px] shrink-0"
               >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-
-              <OpticalDisc
-                disc={activeDisc}
-                isCenter
-                isSpinning={spinningActive}
-                onClick={() => stepDisc(1)}
-                className="w-[230px] h-[230px] sm:w-[290px] sm:h-[290px] shrink-0"
-              />
-
-              <button
-                type="button"
-                onClick={() => stepDisc(1)}
-                aria-label="Next record disc"
-                className="w-11 h-11 rounded-full border border-[#111010]/20 flex items-center justify-center text-[#111010] hover:bg-[#111010] hover:text-white transition-colors shrink-0 cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Disc number selector dots + spin toggle */}
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                {RECORD_DISCS.map((disc, idx) => (
-                  <button
-                    key={disc.id}
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    aria-label={`Select record ${disc.indexLabel}: ${disc.category}`}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      idx === activeIndex ? 'w-7 bg-[#111010]' : 'w-2 bg-[#111010]/25'
-                    }`}
-                  />
-                ))}
-              </div>
-              {!reduced ? (
-                <button
-                  type="button"
-                  onClick={() => setPaused((p) => !p)}
-                  aria-pressed={paused}
-                  aria-label={paused ? 'Spin record disc' : 'Pause record spin'}
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[#111010]/20 px-3 text-[12px] font-medium text-[#111010] cursor-pointer"
-                >
-                  {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-                  {paused ? 'Spin' : 'Pause'}
-                </button>
-              ) : null}
-            </div>
-
-            {/* Credit Table */}
-            <div className="w-full max-w-[440px]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#111010]/55 mb-1 tabular-nums">
-                {activeDisc.indexLabel} · {activeDisc.category}
-              </p>
-              <h3 className="font-display text-[32px] leading-[0.95] text-[#111010] uppercase mb-4">
-                {activeDisc.titleLines.join(' ')}
-              </h3>
-              <dl className="flex flex-col">
-                {activeDisc.credits.map((row) => (
+                INTRO
+              </span>
+              <div className="relative w-28 sm:w-40 flex items-center">
+                <div className="pointer-events-none absolute inset-x-0 h-[2px] rounded-full bg-[#171719]/18 overflow-hidden">
                   <div
-                    key={row.label}
-                    className="border-t border-[#111010]/25 py-2.5 grid grid-cols-12 gap-2 items-start text-[12px] leading-[1.4]"
-                  >
-                    <dt className="col-span-5 uppercase tracking-[0.1em] text-[#111010]/55 font-medium">
-                      {row.label}
-                    </dt>
-                    <dd className="col-span-7 text-right font-medium text-[#111010]">
-                      {row.links ? (
-                        <ul className="flex flex-col items-end gap-1.5">
-                          {row.links.map((link) => (
-                            <li key={link.label}>
-                              <a
-                                href={link.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-0.5 underline underline-offset-2 hover:text-cobalt"
-                              >
-                                {link.label}
-                                <ArrowUpRight className="w-3 h-3" />
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        row.lines.map((line) => (
-                          <span key={line} className="block">
-                            {line}
-                          </span>
-                        ))
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+                    ref={progressBarRef}
+                    className="h-full w-full origin-left bg-[#171719]"
+                    style={{ transform: 'scaleX(0)' }}
+                  />
+                </div>
+                <input
+                  ref={rangeRef}
+                  type="range"
+                  min={0}
+                  max={1000}
+                  defaultValue={0}
+                  aria-label="Scrub record showcase progress"
+                  onChange={(e) => handleScrub(Number(e.target.value))}
+                  className="relative z-10 w-full h-5 opacity-0 cursor-pointer"
+                />
+              </div>
             </div>
 
-            {/* Highlights */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full max-w-[440px] text-center pt-2">
-              {activeDisc.highlights.map((quote) => (
-                <div key={quote.source} className="flex flex-col items-center gap-1">
-                  <span aria-hidden="true" className="text-[11px] tracking-[0.2em] text-[#111010]">
-                    ★★★★★
-                  </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111010]/55">
-                    {quote.source}
-                  </span>
-                  <p className="text-[12px] font-semibold leading-[1.35] text-[#111010]">
-                    {quote.text}
-                  </p>
-                </div>
+            <div className="flex items-center gap-1 border-l border-[#171719]/18 pl-2">
+              {([0.5, 1, 1.8] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSpeed(s)}
+                  className={`rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold transition-colors cursor-pointer ${
+                    speed === s
+                      ? 'bg-[#171719] text-white'
+                      : 'text-[#171719]/65 hover:text-[#171719]'
+                  }`}
+                >
+                  {s === 1.8 ? 'Fast' : `${s}×`}
+                </button>
               ))}
             </div>
           </div>
-        )}
+
+          <button
+            type="button"
+            onClick={() => jumpToProgress(0.96)}
+            className="hidden sm:inline-flex items-center gap-1.5 text-[10.5px] font-mono font-semibold uppercase tracking-[0.12em] text-[#171719]/80 border-b border-[#171719]/40 pb-0.5 hover:text-[#2F4BD8] hover:border-[#2F4BD8] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Jump to Grid →
+          </button>
+        </div>
+
+        {/* Full Record Index Drawer (portaled to body so it covers fixed nav & mascot cleanly!) */}
+        {indexOpen && typeof document !== 'undefined'
+          ? createPortal(
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Complete Record Index"
+                className="fixed inset-0 z-[80] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+                onClick={() => setIndexOpen(false)}
+              >
+            <div
+              className="w-full max-w-[780px] max-h-[85svh] overflow-y-auto rounded-[18px] bg-[#F5F4F2] text-[#171719] p-6 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.4)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#171719]/15">
+                <h3 className="font-display text-[28px] leading-none uppercase">
+                  Full Record Index
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIndexOpen(false)}
+                  aria-label="Close index"
+                  className="w-9 h-9 rounded-full border border-[#171719]/20 flex items-center justify-center hover:bg-[#171719] hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <table className="w-full border-collapse text-left text-[14.5px] mt-2">
+                <tbody>
+                  {EXPERIENCE.map((item, idx) => (
+                    <tr key={item.role} className="border-b border-[#171719]/12 align-top">
+                      <th scope="row" className="py-3.5 pr-5 w-[30%] font-normal text-[#171719]/60">
+                        {idx === 0 ? (
+                          <span className="block font-semibold text-[#171719] mb-0.5">Experience</span>
+                        ) : null}
+                        {item.dates}
+                      </th>
+                      <td className="py-3.5">
+                        <p className="font-semibold">{item.role}, {item.org}</p>
+                        <p className="text-[#171719]/70 mt-0.5">{item.detail}</p>
+                      </td>
+                    </tr>
+                  ))}
+                  {EDUCATION.map((item, idx) => (
+                    <tr key={item.degree} className="border-b border-[#171719]/12 align-top">
+                      <th scope="row" className="py-3.5 pr-5 font-normal text-[#171719]/60">
+                        {idx === 0 ? (
+                          <span className="block font-semibold text-[#171719] mb-0.5">Education</span>
+                        ) : null}
+                        {item.dates}
+                      </th>
+                      <td className="py-3.5">
+                        <p className="font-semibold">{item.degree}</p>
+                        <p className="text-[#171719]/70 mt-0.5">{item.org}</p>
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className="border-b border-[#171719]/12 align-top">
+                    <th scope="row" className="py-3.5 pr-5 font-semibold">Award</th>
+                    <td className="py-3.5">{AWARD}</td>
+                  </tr>
+                  <tr className="border-b border-[#171719]/12 align-top">
+                    <th scope="row" className="py-3.5 pr-5 font-semibold">Courses</th>
+                    <td className="py-3.5">
+                      <ul className="flex flex-col gap-1">
+                        {COURSES.map((c) => <li key={c}>{c}</li>)}
+                      </ul>
+                    </td>
+                  </tr>
+                  <tr className="align-top">
+                    <th scope="row" className="py-3.5 pr-5 font-semibold">Practice</th>
+                    <td className="py-3.5 flex flex-wrap gap-x-5 gap-y-2">
+                      {PRACTICE_LINKS.map((link) => (
+                        <a
+                          key={link.label}
+                          href={link.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#2F4BD8]"
+                        >
+                          {link.label}
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      ))}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>,
+              document.body,
+            )
+          : null}
+
+        {selectedCard ? (
+          <RecordDetailModal card={selectedCard} onClose={() => setSelectedCard(null)} />
+        ) : null}
       </div>
     </section>
+  )
+}
+
+function RecordDetailModal({
+  card,
+  onClose,
+}: {
+  card: RecordCardData
+  onClose: () => void
+}) {
+  if (typeof document === 'undefined') return null
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${card.category}: ${card.title}`}
+      className="fixed inset-0 z-[80] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-[540px] rounded-[18px] overflow-hidden bg-[#F5F4F2] text-[#171719] shadow-[0_32px_80px_rgba(0,0,0,0.45)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="h-[220px] w-full">
+          <RecordCardVisual id={card.id} inModal />
+        </div>
+        <div className="p-6 flex flex-col gap-3">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#171719]/60">
+                {card.category}{card.dates ? ` · ${card.dates}` : ''}
+              </p>
+              <h3 className="font-display text-[28px] leading-[0.98] mt-1">
+                {card.title}
+              </h3>
+              <p className="text-[14.5px] text-[#171719]/75 mt-0.5">
+                {card.subtitle}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close detail"
+              className="w-9 h-9 rounded-full border border-[#171719]/20 flex items-center justify-center hover:bg-[#171719] hover:text-white transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <ul className="flex flex-col gap-1.5 border-t border-[#171719]/15 pt-3 text-[14.5px] leading-[1.48] text-[#171719]/85">
+            {card.details.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+
+          {card.links ? (
+            <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2">
+              {card.links.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-[14px] text-[#2F4BD8] underline underline-offset-4 hover:text-[#171719]"
+                >
+                  {link.label}
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>,
+    document.body,
   )
 }

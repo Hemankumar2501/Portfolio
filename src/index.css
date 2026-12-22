@@ -244,3 +244,24 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
+
+@keyframes book-unfold-cover {
+  0% {
+    transform: perspective(1800px) rotateY(-58deg) translateY(18px) scale(0.94);
+    opacity: 0;
+  }
+  100% {
+    transform: perspective(1800px) rotateY(0deg) translateY(0px) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-book-open {
+  animation: book-unfold-cover 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-book-open {
+    animation: none;
+  }
+}
