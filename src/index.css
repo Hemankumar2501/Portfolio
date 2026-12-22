@@ -132,3 +132,115 @@
     animation: none;
   }
 }
+
+.cutting-mat {
+  background-color: #2f7a4d;
+  background-image:
+    radial-gradient(ellipse at 52% 46%, rgba(112, 198, 138, 0.24) 0%, rgba(18, 56, 34, 0.56) 100%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    var(--tex-mat);
+  background-size:
+    100% 100%,
+    64px 64px,
+    64px 64px,
+    16px 16px,
+    16px 16px,
+    cover;
+  background-position: center;
+}
+
+.passport-leather {
+  background-color: #34479b;
+  background-image:
+    linear-gradient(142deg, rgba(132, 152, 245, 0.22) 0%, rgba(30, 44, 110, 0.18) 46%, rgba(16, 24, 68, 0.42) 100%),
+    var(--tex-leather);
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: soft-light, normal;
+}
+
+.passport-paper {
+  background-image: var(--tex-paper);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-blend-mode: multiply;
+}
+
+.passport-speckle {
+  background-image:
+    var(--tex-paper),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -12.4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23s)' opacity='0.14' fill='%23fff'/%3E%3C/svg%3E");
+  background-size: cover, 180px 180px;
+  background-position: center, 0 0;
+  background-repeat: no-repeat, repeat;
+  background-blend-mode: multiply, screen;
+}
+
+.passport-foil-text {
+  background: linear-gradient(135deg, #f4f6ff 0%, #c8d2f4 28%, #ffffff 52%, #a2b2e6 78%, #edf1ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(12, 18, 52, 0.65));
+}
+
+.passport-page-arch-left {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.085) 0%,
+    rgba(255, 255, 255, 0.12) 22%,
+    rgba(255, 255, 255, 0.04) 68%,
+    rgba(0, 0, 0, 0.06) 86%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+}
+
+.passport-page-arch-right {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(0, 0, 0, 0.05) 14%,
+    rgba(255, 255, 255, 0.04) 36%,
+    rgba(255, 255, 255, 0.14) 76%,
+    rgba(0, 0, 0, 0.075) 100%
+  );
+}
+
+.passport-stack-left {
+  box-shadow:
+    -1.5px 0 0 #eae5da,
+    -3px 0 0 #cfc9bc,
+    -4.5px 0 0 #e6e1d6,
+    -6px 0 0 #c6bfb0;
+}
+
+.passport-stack-right {
+  box-shadow:
+    1.5px 0 0 #eae5da,
+    3px 0 0 #cfc9bc,
+    4.5px 0 0 #e6e1d6,
+    6px 0 0 #c6bfb0;
+}
+
+.passport-halftone {
+  background-image: radial-gradient(circle, rgba(47, 75, 216, 0.92) 1.1px, transparent 1.25px);
+  background-size: 4px 4px;
+}
+
+.passport-stamp-box {
+  background-image: radial-gradient(circle at 0 50%, transparent 4px, currentColor 4.5px);
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
