@@ -1007,8 +1007,7 @@ function SpreadTwoRight({
         <button
           type="button"
           onClick={onNextBook}
-          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium text-white cursor-pointer hover:opacity-90 transition-opacity"
-          style={{ backgroundColor: '#1B1815' }}
+          className="btn-pill btn-pill-sm px-4 min-h-[34px] text-[12px]"
         >
           Next book
           <ArrowRight className="w-3.5 h-3.5" />
@@ -1277,7 +1276,7 @@ function OpenBookDialog({
           ref={closeBtnRef}
           type="button"
           onClick={triggerClose}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/22 bg-[#141312]/80 px-4 py-2 text-[12px] font-medium text-white hover:bg-white hover:text-[#0B0B0C] transition-colors cursor-pointer"
+          className="pointer-events-auto btn-pill btn-pill-sm btn-pill-on-dark px-4 min-h-[38px] text-[12.5px]"
         >
           <span>Return to shelf</span>
           <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1979,18 +1978,18 @@ export function Stages() {
               <button
                 type="button"
                 onClick={() => handleOpenBook(activeBook.id)}
-                className="inline-flex items-center gap-2 rounded-full bg-white text-[#0B0B0C] px-4 py-2 text-[12px] font-semibold hover:bg-iris transition-colors cursor-pointer whitespace-nowrap"
+                className="btn-pill btn-pill-sm btn-pill-on-dark px-5 min-h-[40px] text-[13px]"
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                 Open book
               </button>
             ) : null}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => stepBook(-1)}
                 aria-label="Previous book"
-                className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white hover:text-[#060606] transition-colors cursor-pointer"
+                className="btn-pill btn-pill-sm btn-pill-on-dark w-10 h-10 p-0"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -1998,7 +1997,7 @@ export function Stages() {
                 type="button"
                 onClick={() => stepBook(1)}
                 aria-label="Next book"
-                className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white hover:text-[#060606] transition-colors cursor-pointer"
+                className="btn-pill btn-pill-sm btn-pill-on-dark w-10 h-10 p-0"
               >
                 <ArrowRight className="w-4 h-4" />
               </button>

@@ -9,6 +9,7 @@
   --color-shirt: #1B1918;
 
   --font-display: "Anybody Variable", sans-serif;
+  --font-slash: "Metal Mania", "Anybody Variable", sans-serif;
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
 
   --radius-panel: 28px;
@@ -59,6 +60,18 @@
   font-weight: 850;
   font-stretch: 50%;
   font-variation-settings: "wght" 850, "wdth" 50;
+}
+
+.font-slash {
+  font-family: var(--font-slash);
+  font-weight: 400;
+  font-style: normal;
+  font-stretch: normal;
+  font-variation-settings: normal;
+  letter-spacing: 0.03em;
+  display: inline-block;
+  transform: skewX(-8deg);
+  transform-origin: left bottom;
 }
 
 .page-pad {
@@ -263,5 +276,115 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-book-open {
     animation: none;
+  }
+}
+
+/* Tactile rounded pill button with crisp outline and solid offset 3D drop shadow */
+@layer components {
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 9999px;
+    border: 1.75px solid #141414;
+    background-color: #faf9f5;
+    color: #141414;
+    font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: 2.5px 4px 0 #141414;
+    cursor: pointer;
+    transition:
+      transform 130ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 130ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 130ms cubic-bezier(0.2, 0, 0, 1),
+      color 130ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .btn-pill:hover:not(:disabled) {
+    transform: translate(-1px, -1.5px);
+    box-shadow: 3.5px 5.5px 0 #141414;
+    background-color: #fff6e0;
+  }
+
+  .btn-pill:active:not(:disabled) {
+    transform: translate(2.5px, 4px);
+    box-shadow: 0 0 0 #141414;
+  }
+
+  .btn-pill:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .btn-pill-sm {
+    box-shadow: 2px 3px 0 #141414;
+  }
+
+  .btn-pill-sm:hover:not(:disabled) {
+    transform: translate(-0.5px, -1px);
+    box-shadow: 2.5px 4px 0 #141414;
+  }
+
+  .btn-pill-sm:active:not(:disabled) {
+    transform: translate(2px, 3px);
+    box-shadow: 0 0 0 #141414;
+  }
+
+  .btn-pill-on-dark {
+    border-color: #0e0e0e;
+    box-shadow: 2.5px 4px 0 #4a4844;
+  }
+
+  .btn-pill-on-dark:hover:not(:disabled) {
+    box-shadow: 3.5px 5.5px 0 #625f5a;
+  }
+
+  .btn-pill-on-dark:active:not(:disabled) {
+    transform: translate(2.5px, 4px);
+    box-shadow: 0 0 0 #4a4844;
+  }
+
+  .btn-pill-sm.btn-pill-on-dark {
+    box-shadow: 2px 3px 0 #4a4844;
+  }
+
+  .btn-pill-sm.btn-pill-on-dark:hover:not(:disabled) {
+    box-shadow: 2.5px 4px 0 #625f5a;
+  }
+
+  .btn-pill-sm.btn-pill-on-dark:active:not(:disabled) {
+    transform: translate(2px, 3px);
+    box-shadow: 0 0 0 #4a4844;
+  }
+
+  .btn-pill-iris {
+    background-color: var(--color-iris);
+    color: #141414;
+  }
+
+  .btn-pill-iris:hover:not(:disabled) {
+    background-color: #ffc25a;
+  }
+
+  .btn-pill-dark {
+    background-color: #141414;
+    color: #faf9f5;
+    border-color: #141414;
+    box-shadow: 2.5px 4px 0 #57544f;
+  }
+
+  .btn-pill-dark:hover:not(:disabled) {
+    background-color: #242321;
+    box-shadow: 3.5px 5.5px 0 #57544f;
+  }
+
+  .btn-pill-dark:active:not(:disabled) {
+    transform: translate(2.5px, 4px);
+    box-shadow: 0 0 0 #57544f;
   }
 }

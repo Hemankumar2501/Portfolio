@@ -1517,10 +1517,10 @@ export function Work({ tourismRows }: WorkProps) {
       {/* Minimal top chrome */}
       <div className="page-pad relative z-50 flex flex-wrap items-center justify-between gap-3 max-w-[1440px] w-full mx-auto">
         <div className="flex items-center gap-3">
-          <h2 className="rounded-full bg-black/32 backdrop-blur-xs border border-white/18 px-4 py-1.5 font-display text-[18px] tracking-[0.06em] text-[#F5F3EE] uppercase">
+          <h2 className="btn-pill btn-pill-sm px-4 min-h-[34px] text-[13px] uppercase pointer-events-none select-none">
             Work
           </h2>
-          <span className="hidden sm:inline text-[13px] font-medium text-white/85">
+          <span className="hidden sm:inline font-mono text-[12px] font-medium text-white/90 tracking-[0.06em]">
             Project Passport · 2026
           </span>
         </div>
@@ -1528,7 +1528,7 @@ export function Work({ tourismRows }: WorkProps) {
         <div
           role="tablist"
           aria-label="Passport pages"
-          className="flex flex-wrap items-center gap-1 rounded-full bg-black/28 backdrop-blur-xs border border-white/16 p-1"
+          className="flex flex-wrap items-center gap-1.5"
         >
           {PAGES.map((p, i) => {
             const active = i === currentIndex
@@ -1539,10 +1539,8 @@ export function Work({ tourismRows }: WorkProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => goTo(i)}
-                className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#F5F3EE] text-[#141312]'
-                    : 'text-white/80 hover:text-white hover:bg-white/10'
+                className={`btn-pill btn-pill-sm px-3 min-h-[30px] text-[11px] ${
+                  active ? 'btn-pill-iris' : ''
                 }`}
               >
                 {p.numeral === 'CVR' || p.numeral === 'BCK' ? p.label : p.numeral}
@@ -1558,7 +1556,7 @@ export function Work({ tourismRows }: WorkProps) {
         onClick={() => stepPage(-1)}
         disabled={currentIndex === 0 || Boolean(turn)}
         aria-label="Previous passport page"
-        className="hidden lg:flex absolute left-5 xl:left-7 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-black/38 backdrop-blur-xs border border-white/20 items-center justify-center text-white hover:bg-black/65 disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer"
+        className="hidden lg:inline-flex btn-pill btn-pill-sm absolute left-5 xl:left-7 top-1/2 -translate-y-1/2 z-50 w-11 h-11 p-0"
       >
         <ChevronLeft className="w-5 h-5" />
       </button>
@@ -1567,7 +1565,7 @@ export function Work({ tourismRows }: WorkProps) {
         onClick={() => stepPage(1)}
         disabled={currentIndex === PAGES.length - 1 || Boolean(turn)}
         aria-label="Next passport page"
-        className="hidden lg:flex absolute right-5 xl:right-7 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-black/38 backdrop-blur-xs border border-white/20 items-center justify-center text-white hover:bg-black/65 disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer"
+        className="hidden lg:inline-flex btn-pill btn-pill-sm absolute right-5 xl:right-7 top-1/2 -translate-y-1/2 z-50 w-11 h-11 p-0"
       >
         <ChevronRight className="w-5 h-5" />
       </button>

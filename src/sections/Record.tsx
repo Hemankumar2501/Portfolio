@@ -374,12 +374,6 @@ export function Record() {
   const inkBody = isLight ? 'text-[#141416]/80' : 'text-white/85'
   const inkMuted = isLight ? 'text-[#141416]/60' : 'text-white/65'
   const barRule = isLight ? 'bg-[#141416]/85' : 'bg-white/90'
-  const btnOutline = isLight
-    ? 'border-[#141416]/32 bg-black/4 text-[#141416] hover:bg-[#141416] hover:text-white'
-    : 'border-white/40 bg-black/18 text-white hover:bg-white hover:text-[#110C18]'
-  const ctaSolid = isLight
-    ? 'bg-[#141416] text-white hover:bg-iris hover:text-[#140F08]'
-    : 'bg-white text-[#120D1A] hover:bg-iris hover:text-[#140F08]'
   const trackBg = isLight ? 'bg-[#141416]/16' : 'bg-white/25'
 
   return (
@@ -452,18 +446,22 @@ export function Record() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => setIndexOpen(true)}
-            className={`min-h-[34px] rounded-full border backdrop-blur-xs px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${btnOutline}`}
+            className={`btn-pill btn-pill-sm px-4 min-h-[34px] text-[12px] ${
+              isLight ? '' : 'btn-pill-on-dark'
+            }`}
           >
             Index
           </button>
           <a
             href={assetUrl(PERSON.resumePath)}
             download="Hemankumar_C_Resume.pdf"
-            className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-3.5 sm:px-4 text-[11px] font-semibold uppercase tracking-[0.12em] no-underline transition-colors ${ctaSolid}`}
+            className={`btn-pill btn-pill-sm btn-pill-iris px-4 min-h-[34px] text-[12px] ${
+              isLight ? '' : 'btn-pill-on-dark'
+            }`}
           >
             Resume
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -527,7 +525,9 @@ export function Record() {
                 onClick={() => setIndexOpen(true)}
                 aria-label="Open full record index"
                 title="Open full index"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-iris text-[#140F08] flex items-center justify-center hover:scale-105 transition-transform cursor-pointer shrink-0 shadow-[0_8px_24px_rgba(255,176,46,0.35)]"
+                className={`btn-pill btn-pill-sm btn-pill-iris w-10 h-10 sm:w-11 sm:h-11 p-0 shrink-0 ${
+                  isLight ? '' : 'btn-pill-on-dark'
+                }`}
               >
                 <Bookmark className="w-4 h-4 fill-current" aria-hidden="true" />
               </button>
@@ -535,7 +535,9 @@ export function Record() {
               <button
                 type="button"
                 onClick={() => setSelectedSlide(activeSlide)}
-                className={`min-h-[40px] sm:min-h-[44px] rounded-full border backdrop-blur-xs px-5 sm:px-6 text-[11px] sm:text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${btnOutline}`}
+                className={`btn-pill px-5 sm:px-6 min-h-[40px] sm:min-h-[44px] text-[13px] sm:text-[14px] ${
+                  isLight ? '' : 'btn-pill-on-dark'
+                }`}
               >
                 {activeSlide.ctaLabel}
               </button>
@@ -644,7 +646,9 @@ export function Record() {
             type="button"
             onClick={handlePrev}
             aria-label="Previous milestone"
-            className={`w-11 h-11 rounded-full border backdrop-blur-xs flex items-center justify-center transition-colors cursor-pointer ${btnOutline}`}
+            className={`btn-pill btn-pill-sm w-10 h-10 sm:w-11 sm:h-11 p-0 ${
+              isLight ? '' : 'btn-pill-on-dark'
+            }`}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -652,7 +656,9 @@ export function Record() {
             type="button"
             onClick={handleNext}
             aria-label="Next milestone"
-            className={`w-11 h-11 rounded-full border backdrop-blur-xs flex items-center justify-center transition-colors cursor-pointer ${btnOutline}`}
+            className={`btn-pill btn-pill-sm w-10 h-10 sm:w-11 sm:h-11 p-0 ${
+              isLight ? '' : 'btn-pill-on-dark'
+            }`}
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -662,7 +668,9 @@ export function Record() {
               onClick={() => setAutoPlay((v) => !v)}
               aria-label={autoPlay ? 'Pause auto advance' : 'Play auto advance'}
               title={autoPlay ? 'Pause auto advance' : 'Resume auto advance'}
-              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${btnOutline}`}
+              className={`btn-pill btn-pill-sm w-9 h-9 p-0 ${
+                isLight ? '' : 'btn-pill-on-dark'
+              }`}
             >
               {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
             </button>

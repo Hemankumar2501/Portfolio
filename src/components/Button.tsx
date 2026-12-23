@@ -8,20 +8,14 @@ type Variant =
   | 'pupil-on-white'
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  'white-on-cobalt':
-    'bg-white text-cobalt hover:bg-iris hover:text-pupil focus-visible:outline-iris',
-  'pupil-on-iris':
-    'bg-pupil text-iris hover:bg-white hover:text-pupil focus-visible:outline-pupil',
-  'iris-on-pupil':
-    'bg-iris text-pupil hover:bg-white hover:text-pupil focus-visible:outline-iris',
-  'outline-on-pupil':
-    'bg-transparent text-white border border-white/35 hover:border-iris hover:text-iris focus-visible:outline-iris',
-  'pupil-on-white':
-    'bg-pupil text-white hover:bg-cobalt hover:text-white focus-visible:outline-cobalt',
+  'white-on-cobalt': 'focus-visible:outline-iris',
+  'pupil-on-iris': 'btn-pill-dark focus-visible:outline-pupil',
+  'iris-on-pupil': 'btn-pill-iris btn-pill-on-dark focus-visible:outline-iris',
+  'outline-on-pupil': 'btn-pill-on-dark focus-visible:outline-iris',
+  'pupil-on-white': 'btn-pill-dark focus-visible:outline-cobalt',
 }
 
-const BASE_CLASSES =
-  'inline-flex items-center justify-center rounded-[14px] px-6 min-h-[44px] text-[16px] font-medium transition-[background-color,color,border-color,transform] duration-[150ms] ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98] cursor-pointer whitespace-nowrap'
+const BASE_CLASSES = 'btn-pill px-6 min-h-[44px] text-[15px]'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant
@@ -53,7 +47,7 @@ export function LinkButton({
 }: LinkButtonProps) {
   return (
     <a
-      className={`${BASE_CLASSES} ${VARIANT_CLASSES[variant]} no-underline ${className}`}
+      className={`${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${className}`}
       {...props}
     />
   )

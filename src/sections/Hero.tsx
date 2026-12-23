@@ -53,20 +53,20 @@ export function Hero() {
             >
               <a
                 href="#top"
-                className="hidden sm:inline-flex min-h-[44px] items-center text-[16px] font-medium text-white no-underline hover:underline underline-offset-4"
+                className="hidden sm:inline-flex btn-pill btn-pill-sm btn-pill-on-dark px-4 min-h-[38px] text-[13.5px]"
               >
                 {PERSON.fullName}
               </a>
 
               <nav
                 aria-label="Primary"
-                className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-4 sm:gap-7"
+                className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-1.5 sm:gap-3"
               >
                 {NAV_LINKS.map((link) => (
                   <a
                     key={link.id}
                     href={link.href}
-                    className="inline-flex min-h-[44px] items-center text-[16px] text-white no-underline hover:underline underline-offset-4 whitespace-nowrap"
+                    className="btn-pill btn-pill-sm btn-pill-on-dark px-2.5 sm:px-4 min-h-[34px] sm:min-h-[38px] text-[11px] sm:text-[13.5px]"
                   >
                     {link.label}
                   </a>
@@ -77,19 +77,23 @@ export function Hero() {
             {/* Giant Name behind avatar */}
             <h1
               aria-label="Hemankumar"
-              className="page-pad pointer-events-none select-none absolute inset-x-0 top-[13svh] sm:top-[20vh] z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between font-display text-iris leading-[0.74] tracking-[-0.02em]"
+              className="page-pad pointer-events-none select-none absolute inset-x-0 top-[14svh] sm:top-[22vh] z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between text-iris leading-[0.86]"
             >
               <motion.span
                 style={{ x: nameLeftX, willChange: 'transform' }}
-                className="block self-start text-[43vw] sm:text-[17.2vw]"
+                className="block self-start text-[23vw] sm:text-[10.8vw]"
               >
-                {PERSON.firstHalf}
+                <span className="font-slash uppercase drop-shadow-[0_6px_22px_rgba(0,0,0,0.72)]">
+                  {PERSON.firstHalf}
+                </span>
               </motion.span>
               <motion.span
                 style={{ x: nameRightX, willChange: 'transform' }}
-                className="block self-end text-[43vw] sm:text-[17.2vw]"
+                className="block self-end text-[23vw] sm:text-[10.8vw]"
               >
-                {PERSON.secondHalf}
+                <span className="font-slash uppercase drop-shadow-[0_6px_22px_rgba(0,0,0,0.72)]">
+                  {PERSON.secondHalf}
+                </span>
               </motion.span>
             </h1>
 

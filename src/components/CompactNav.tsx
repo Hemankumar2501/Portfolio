@@ -65,7 +65,7 @@ export function CompactNav() {
     >
       <nav
         aria-label="Section navigation"
-        className="page-pad flex items-center justify-end gap-5 sm:gap-7 bg-pupil border-b border-white/15 h-14"
+        className="page-pad flex items-center justify-end gap-2 sm:gap-3 bg-pupil/95 backdrop-blur-xs border-b border-white/15 h-16"
       >
         {NAV_LINKS.map((link) => {
           const isActive = activeId === link.id
@@ -74,8 +74,8 @@ export function CompactNav() {
               key={link.id}
               href={link.href}
               aria-current={isActive ? 'true' : undefined}
-              className={`text-[16px] text-white whitespace-nowrap py-2 min-h-[44px] inline-flex items-center hover:underline underline-offset-4 ${
-                isActive ? 'underline decoration-iris decoration-2' : ''
+              className={`btn-pill btn-pill-sm btn-pill-on-dark px-2.5 sm:px-4 min-h-[34px] sm:min-h-[36px] text-[11px] sm:text-[13px] ${
+                isActive ? 'btn-pill-iris' : ''
               }`}
             >
               {link.label}
