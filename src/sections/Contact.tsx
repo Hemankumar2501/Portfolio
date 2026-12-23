@@ -85,10 +85,10 @@ export function Contact() {
         {/* Text block on left (top on mobile) */}
         <div className="lg:col-span-6 xl:col-span-7 flex flex-col gap-5 sm:gap-7">
           <h2
-            className="text-iris leading-[0.9] drop-shadow-[0_6px_24px_rgba(8,16,32,0.68)]"
-            style={{ fontSize: 'clamp(3.3rem, 9.2vw, 7.6rem)' }}
+            className="font-display text-iris leading-[0.88] tracking-[0.04em] drop-shadow-[0_6px_26px_rgba(8,16,32,0.45)]"
+            style={{ fontSize: 'clamp(3.8rem, 11vw, 9.5rem)' }}
           >
-            <span className="font-slash">{CONTACT_COPY.heading}</span>
+            {CONTACT_COPY.heading}
           </h2>
 
           <p className="text-[18px] sm:text-[22px] leading-[1.45] text-white max-w-[34ch] xl:max-w-[38ch] drop-shadow-[0_2px_12px_rgba(8,16,32,0.45)]">

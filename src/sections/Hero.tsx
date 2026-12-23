@@ -77,23 +77,19 @@ export function Hero() {
             {/* Giant Name behind avatar */}
             <h1
               aria-label="Hemankumar"
-              className="page-pad pointer-events-none select-none absolute inset-x-0 top-[14svh] sm:top-[22vh] z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between text-iris leading-[0.86]"
+              className="page-pad pointer-events-none select-none absolute inset-x-0 top-[13svh] sm:top-[20vh] z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between font-display text-iris leading-[0.74] tracking-[-0.02em]"
             >
               <motion.span
                 style={{ x: nameLeftX, willChange: 'transform' }}
-                className="block self-start text-[23vw] sm:text-[10.8vw]"
+                className="block self-start text-[43vw] sm:text-[17.2vw]"
               >
-                <span className="font-slash uppercase drop-shadow-[0_6px_22px_rgba(0,0,0,0.72)]">
-                  {PERSON.firstHalf}
-                </span>
+                {PERSON.firstHalf}
               </motion.span>
               <motion.span
                 style={{ x: nameRightX, willChange: 'transform' }}
-                className="block self-end text-[23vw] sm:text-[10.8vw]"
+                className="block self-end text-[43vw] sm:text-[17.2vw]"
               >
-                <span className="font-slash uppercase drop-shadow-[0_6px_22px_rgba(0,0,0,0.72)]">
-                  {PERSON.secondHalf}
-                </span>
+                {PERSON.secondHalf}
               </motion.span>
             </h1>
 

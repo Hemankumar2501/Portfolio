@@ -12,7 +12,6 @@
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource/metal-mania": "^5.3.1",
     "@react-three/fiber": "^9.8.2",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",

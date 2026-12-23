@@ -9,7 +9,6 @@
   --color-shirt: #1B1918;
 
   --font-display: "Anybody Variable", sans-serif;
-  --font-slash: "Metal Mania", "Anybody Variable", sans-serif;
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
 
   --radius-panel: 28px;
@@ -60,18 +59,6 @@
   font-weight: 850;
   font-stretch: 50%;
   font-variation-settings: "wght" 850, "wdth" 50;
-}
-
-.font-slash {
-  font-family: var(--font-slash);
-  font-weight: 400;
-  font-style: normal;
-  font-stretch: normal;
-  font-variation-settings: normal;
-  letter-spacing: 0.03em;
-  display: inline-block;
-  transform: skewX(-8deg);
-  transform-origin: left bottom;
 }
 
 .page-pad {
