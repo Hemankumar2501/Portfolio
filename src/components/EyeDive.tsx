@@ -21,6 +21,8 @@ export interface EyeDiveRenderProps {
 interface EyeDiveProps {
   direction: 'in' | 'out'
   className?: string
+  stageBgClass?: string
+  background?: ReactNode
   anchorId?: string
   anchorAtEnd?: boolean
   children: (props: EyeDiveRenderProps) => ReactNode
@@ -47,6 +49,8 @@ const IRIS_IMG_SIZE = 1024
 export function EyeDive({
   direction,
   className = '',
+  stageBgClass = 'bg-cobalt',
+  background,
   anchorId,
   anchorAtEnd = false,
   children,
@@ -254,8 +258,9 @@ export function EyeDive({
     return (
       <div
         id={anchorId}
-        className={`relative min-h-[100svh] w-full overflow-hidden bg-cobalt ${className}`}
+        className={`relative min-h-[100svh] w-full overflow-hidden ${stageBgClass} ${className}`}
       >
+        {background}
         {children({
           avatarTransform,
           avatarOpacity,
@@ -288,9 +293,10 @@ export function EyeDive({
 
       <div
         ref={stageRef}
-        className="sticky top-0 h-[100svh] w-full overflow-hidden bg-cobalt"
+        className={`sticky top-0 h-[100svh] w-full overflow-hidden ${stageBgClass}`}
         style={{ contain: 'layout paint' }}
       >
+        {background}
         {children({
           avatarTransform,
           avatarOpacity,

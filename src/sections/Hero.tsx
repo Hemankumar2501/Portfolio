@@ -2,12 +2,38 @@ import { motion } from 'motion/react'
 import { Avatar } from '../components/Avatar'
 import { LinkButton } from '../components/Button'
 import { EyeDive } from '../components/EyeDive'
-import { NAV_LINKS, PERSON } from '../content'
+import { NAV_LINKS, PERSON, assetUrl } from '../content'
 
 export function Hero() {
   return (
-    <section aria-label="Introduction" className="relative w-full bg-cobalt">
-      <EyeDive direction="in" anchorId="top">
+    <section aria-label="Introduction" className="relative w-full bg-[#090304]">
+      <EyeDive
+        direction="in"
+        anchorId="top"
+        stageBgClass="bg-[#090304]"
+        background={
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            <img
+              src={assetUrl('hero/city-red-bg.webp')}
+              alt=""
+              width={1672}
+              height={941}
+              decoding="sync"
+              fetchPriority="high"
+              draggable={false}
+              className="h-full w-full object-cover object-center select-none"
+            />
+            {/* Subtle dark top/bottom scrims keep nav and intro copy crisp over bright crimson clouds & amber windows */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(8,2,3,0.58) 0%, rgba(12,2,3,0.16) 28%, rgba(12,2,3,0.14) 64%, rgba(6,2,2,0.72) 100%)',
+              }}
+            />
+          </div>
+        }
+      >
         {({
           avatarTransform,
           avatarOpacity,
@@ -89,11 +115,11 @@ export function Hero() {
               </motion.div>
             </div>
 
-            {/* Mobile shirt continuation panel (#1B1918) down to bottom edge */}
+            {/* Mobile bottom continuation panel blending cleanly into dark skyline */}
             <motion.div
               aria-hidden="true"
               style={{ opacity: chromeOpacity }}
-              className="sm:hidden absolute inset-x-0 bottom-0 z-20 h-[156px] bg-shirt pointer-events-none"
+              className="sm:hidden absolute inset-x-0 bottom-0 z-20 h-[156px] bg-[#0B0404] pointer-events-none"
             />
 
             {/* Bottom bar: sentence + button */}

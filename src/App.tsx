@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { CompactNav } from './components/CompactNav'
-import { ScrollGuide } from './components/ScrollGuide'
 import { assetUrl } from './content'
 import { Contact } from './sections/Contact'
 import { Hero } from './sections/Hero'
@@ -40,7 +39,6 @@ export function App() {
         Skip to content
       </a>
       <CompactNav />
-      <ScrollGuide />
       <main id="main" className="w-full overflow-x-clip">
         <Hero />
         <Intro />

@@ -1,6 +1,14 @@
-import { ArrowUpRight, Pause, Play, X } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  X,
+} from 'lucide-react'
+import { motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AWARD,
@@ -13,927 +21,856 @@ import {
 } from '../content'
 import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion'
 
-interface RecordCardData {
+interface RecordSlide {
   id: string
+  num: string
+  kicker: string
   category: string
-  title: string
+  headline: readonly [string, string]
+  cardTitle: readonly [string, string]
+  cardMeta: string
   subtitle: string
+  summary: string
   dates?: string
+  ctaLabel: string
   details: readonly string[]
   links?: ReadonlyArray<{ label: string; url: string }>
+  imagePath: string
+  imageAlt: string
+  bgColor: string
+  bgGradient: string
+  swatch: string
+  light?: boolean
+  cardFit?: 'cover' | 'contain'
+  cardObjectPos?: string
+  heroTall?: boolean // lets portrait artwork extend cleanly deeper behind the preview cards
+  framedHero?: boolean // adds subtle crisp rounding/shadow for infographic/code collage art
 }
 
-const RECORD_CARDS: readonly RecordCardData[] = [
+const SLIDES: readonly RecordSlide[] = [
   {
     id: 'arjun',
+    num: '01',
+    kicker: `Experience · ${EXPERIENCE[0].dates}`,
     category: 'Experience',
-    title: 'Data Science Intern',
+    headline: ['DATA SCIENCE', 'INTERN'],
+    cardTitle: ['DATA SCIENCE', 'INTERN'],
+    cardMeta: 'Experience · 2024',
     subtitle: EXPERIENCE[0].org,
+    summary: EXPERIENCE[0].detail,
     dates: EXPERIENCE[0].dates,
+    ctaLabel: 'View details',
     details: [EXPERIENCE[0].detail, 'Tools: Python, Pandas, NumPy, Matplotlib'],
+    imagePath: 'record/while.webp',
+    imageAlt: 'while alive eat sleep code repeat snippet',
+    bgColor: '#000000',
+    bgGradient:
+      'radial-gradient(ellipse 68% 66% at 68% 36%, #141A15 0%, #050705 55%, #000000 100%)',
+    swatch: '#39B54A',
+    cardFit: 'contain',
   },
   {
     id: 'nsic',
+    num: '02',
+    kicker: `Experience · ${EXPERIENCE[1].dates}`,
     category: 'Experience',
-    title: 'AI and ML Intern',
+    headline: ['AI AND ML', 'INTERN'],
+    cardTitle: ['AI AND ML', 'INTERN'],
+    cardMeta: 'NSIC · 2024',
     subtitle: EXPERIENCE[1].org,
+    summary: EXPERIENCE[1].detail,
     dates: EXPERIENCE[1].dates,
-    details: [EXPERIENCE[1].detail, 'Focus: Feature preparation, supervised & unsupervised models'],
+    ctaLabel: 'View details',
+    details: [
+      EXPERIENCE[1].detail,
+      'Focus: Feature preparation, supervised and unsupervised models',
+    ],
+    imagePath: 'record/cat.webp',
+    imageAlt: 'Thinking cat over SQL and JavaScript code',
+    bgColor: '#1E1F1A',
+    bgGradient:
+      'radial-gradient(ellipse 75% 70% at 68% 36%, #2F3128 0%, #1C1D18 55%, #11120E 100%)',
+    swatch: '#9FA36E',
+    cardFit: 'cover',
+    cardObjectPos: 'center 72%',
+    framedHero: true,
   },
   {
     id: 'education',
+    num: '03',
+    kicker: `Education · ${EDUCATION[0].dates}`,
     category: 'Education',
-    title: 'B.Tech AI & Data Science',
+    headline: ['B.TECH AI &', 'DATA SCIENCE'],
+    cardTitle: ['B.TECH', 'AI & DATA'],
+    cardMeta: 'Tagore · 2022–26',
     subtitle: EDUCATION[0].org,
+    summary: `${EDUCATION[0].degree}. Prior: ${EDUCATION[1].degree} (${EDUCATION[1].dates}).`,
     dates: EDUCATION[0].dates,
+    ctaLabel: 'View details',
     details: [
       EDUCATION[0].degree,
+      EDUCATION[0].org,
       `${EDUCATION[1].degree} — ${EDUCATION[1].org} (${EDUCATION[1].dates})`,
     ],
+    imagePath: 'record/ai.webp',
+    imageAlt: 'Pixel art AI portrait on a bold crimson background',
+    bgColor: '#B80B0B',
+    bgGradient:
+      'radial-gradient(ellipse 70% 72% at 70% 40%, #D91414 0%, #9E0808 48%, #470303 100%)',
+    swatch: '#E02424',
+    cardFit: 'cover',
+    cardObjectPos: 'center 18%',
   },
   {
     id: 'award',
+    num: '04',
+    kicker: 'Award · UI/UX Symposium',
     category: 'Award',
-    title: 'UI/UX Design Symposium',
-    subtitle: 'Second place · Gojan School of Business and Technology',
+    headline: ['SECOND', 'PLACE'],
+    cardTitle: ['UI/UX', 'SYMPOSIUM'],
+    cardMeta: 'Award · 2nd Place',
+    subtitle: 'Gojan School of Business and Technology',
+    summary: `${AWARD}.`,
+    ctaLabel: 'View details',
     details: [AWARD],
+    imagePath: 'record/uiux.webp',
+    imageAlt: 'UI versus UX high-fidelity and wireframe comparison diagram',
+    bgColor: '#1E1F22',
+    bgGradient:
+      'radial-gradient(ellipse 72% 72% at 70% 38%, #34363B 0%, #1F2024 52%, #111214 100%)',
+    swatch: '#D4D6DC',
+    cardFit: 'cover',
+    cardObjectPos: 'center top',
+    framedHero: true,
   },
   {
     id: 'courses',
+    num: '05',
+    kicker: 'Courses · 5 Completed',
     category: 'Courses',
-    title: '5 Verified Courses',
-    subtitle: 'Cloud, Data Engineering, Analytics & Python',
+    headline: ['5 VERIFIED', 'COURSES'],
+    cardTitle: ['5 VERIFIED', 'COURSES'],
+    cardMeta: 'Cloud · Data · Python',
+    subtitle: 'AWS · Google Cloud · GUVI & HCL · HP LIFE · Udemy',
+    summary:
+      'Focused training across cloud fundamentals, data engineering, big data, analytics, and Python programming.',
+    ctaLabel: 'See all courses',
     details: COURSES,
+    imagePath: 'record/courses.webp',
+    imageAlt: 'Colorful magazine cutout lettering spelling Courses',
+    bgColor: '#FFFFFF',
+    bgGradient: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)',
+    swatch: '#C9332B',
+    light: true,
+    cardFit: 'contain',
   },
   {
     id: 'practice',
+    num: '06',
+    kicker: 'Practice · Algorithms & DSA',
     category: 'Practice',
-    title: 'Competitive Coding',
+    headline: ['COMPETITIVE', 'CODING'],
+    cardTitle: ['133 SOLVED', 'PRACTICE'],
+    cardMeta: 'LeetCode · CodeChef',
     subtitle: 'LeetCode · CodeChef · Codeforces',
-    details: ['Consistent problem solving across algorithms, data structures, and timed contests.'],
+    summary:
+      'LeetCode: 133 solved. CodeChef: 3 stars. Codeforces: Pupil. Consistent problem solving across algorithms and contests.',
+    ctaLabel: 'View profiles',
+    details: [
+      'Consistent problem solving across algorithms, data structures, and timed contests.',
+    ],
     links: PRACTICE_LINKS,
+    imagePath: 'record/practice.webp',
+    imageAlt: 'Every programmer loves and hates coding at the same time',
+    bgColor: '#FFFFFF',
+    bgGradient: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)',
+    swatch: '#171719',
+    light: true,
+    cardFit: 'contain',
   },
 ]
 
-function clamp01(n: number): number {
-  return Math.max(0, Math.min(1, n))
+const AUTO_INTERVAL_MS = 5600
+const EXPAND_MS = 720
+
+interface ExpandAnim {
+  slide: RecordSlide
+  clipFrom: string
+  active: boolean
 }
 
-function clamp(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, n))
-}
+function SlideBackdrop({ slide }: { slide: RecordSlide }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 overflow-hidden"
+      style={{ backgroundColor: slide.bgColor }}
+    >
+      <div className="absolute inset-0" style={{ background: slide.bgGradient }} />
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t
-}
+      {/* Desktop dedicated art stage right of headline (keeps memes/infographics crisp & un-cropped) */}
+      <div
+        className={`hidden lg:flex pointer-events-none absolute right-[3%] xl:right-[4%] left-[44%] xl:left-[43%] top-[68px] items-center justify-center p-3 ${
+          slide.heroTall ? 'bottom-[130px]' : 'bottom-[372px] xl:bottom-[398px]'
+        }`}
+      >
+        <img
+          src={assetUrl(slide.imagePath)}
+          alt=""
+          decoding="async"
+          draggable={false}
+          className={`max-h-full max-w-full object-contain select-none ${
+            slide.framedHero
+              ? 'rounded-[16px] shadow-[0_28px_72px_rgba(0,0,0,0.48)]'
+              : ''
+          }`}
+          style={{ objectPosition: 'center center' }}
+        />
+      </div>
 
-function easeOutCubic(t: number): number {
-  const x = clamp01(t)
-  return 1 - (1 - x) * (1 - x) * (1 - x)
-}
-
-function RecordCardVisual({ id, inModal = false }: { id: string; inModal?: boolean }): ReactNode {
-  switch (id) {
-    case 'arjun':
-      // Crisp white editorial poster echoing the "LOOSE SKETCHES" card
-      return (
-        <div className="relative h-full w-full bg-[#F5F4F2] text-[#141416] p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
-          <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-[#141416]/55">
-            <span>01 · Experience</span>
-            <span>2024</span>
-          </div>
-
-          <div className="grid grid-cols-12 gap-2.5 items-center my-auto">
-            <div className="col-span-5 aspect-square rounded-[4px] bg-[#DE4B2B] p-2.5 flex flex-col justify-between text-white">
-              <span className="font-mono text-[8px] opacity-85">SEP–OCT</span>
-              <svg viewBox="0 0 60 32" className="w-full h-auto" fill="none" stroke="currentColor" strokeWidth="2.4">
-                <polyline points="2,26 15,16 26,20 40,8 58,12" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="40" cy="8" r="3" fill="currentColor" stroke="none" />
-              </svg>
-            </div>
-            <div className="col-span-7 flex flex-col leading-[0.95]">
-              <p className="font-display text-[clamp(1.05rem,1.8vw,1.6rem)] uppercase tracking-[0.01em] text-[#141416]">
-                DATA
-                <br />
-                SCIENCE
-                <br />
-                INTERN
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-end justify-between gap-2 text-[8.5px] text-[#141416]/70">
-            <span className="truncate font-medium">Arjun Vision Tech, Chennai</span>
-            <span className="font-mono shrink-0">Python</span>
-          </div>
-        </div>
-      )
-
-    case 'nsic':
-      // Rich warm stone/espresso editorial card with crisp accessible white text
-      return (
-        <div className="relative h-full w-full bg-[#695D54] text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
-          <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-white/90">
-            <span>02 · Experience</span>
-            <span>NSIC</span>
-          </div>
-
-          <div className="flex items-end justify-between gap-3 my-auto">
-            <div className="flex flex-col gap-1">
-              <p className="font-sans font-semibold text-[clamp(1rem,1.6vw,1.35rem)] leading-[1.06] uppercase tracking-[-0.01em]">
-                AI &amp; ML
-                <br />
-                INTERN
-                <br />
-                MODELS.
-              </p>
-            </div>
-            <div
-              aria-hidden="true"
-              className="w-[44%] h-[92px] sm:h-[106px] rounded-t-full bg-[linear-gradient(180deg,#3D332D_0%,#1F1916_100%)] opacity-95 flex items-center justify-center shrink-0"
-            >
-              <span className="font-mono text-[8px] tracking-[0.18em] text-white/85 rotate-90">
-                AUG–SEP 24
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between text-[8.5px] text-white/90">
-            <span className="truncate">NSIC Technical Services Centre</span>
-            <span className="font-mono shrink-0">ML</span>
-          </div>
-        </div>
-      )
-
-    case 'education':
-      // Deep espresso poster echoing the "SWANK®" card
-      return (
-        <div className="relative h-full w-full bg-[#241612] text-[#F5EFEA] p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-8 -top-8 w-36 h-36 rounded-full bg-[radial-gradient(circle,rgba(255,176,46,0.28)_0%,transparent_72%)]"
-          />
-          <div className="relative z-10 flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-white/60">
-            <span>03 · Education</span>
-            <span>2022–2026</span>
-          </div>
-
-          <div className="relative z-10 my-auto">
-            <p className="font-display text-[clamp(1.65rem,2.8vw,2.6rem)] leading-[0.88] tracking-[0.02em] uppercase text-white">
-              B.TECH AI
-            </p>
-            <p className="text-[10.5px] font-medium text-[#FFB02E] mt-1">
-              Artificial Intelligence &amp; Data Science
-            </p>
-          </div>
-
-          <div className="relative z-10 flex items-end justify-between text-[8.5px] text-white/70">
-            <span className="truncate">Tagore Engineering College</span>
-            <span className="font-mono shrink-0">Class XII</span>
-          </div>
-        </div>
-      )
-
-    case 'award':
-      // High-contrast monochrome UI card echoing the watch wireframe card
-      return (
-        <div className="relative h-full w-full bg-[#1A1B1E] text-white p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden select-none">
-          <div className="bg-white text-[#141416] rounded-[4px] h-full w-full p-3.5 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[8px] font-mono uppercase tracking-[0.12em] text-[#141416]/55">
-              <span>04 · Award</span>
-              <span>UI/UX</span>
-            </div>
-
-            <div className="grid grid-cols-12 gap-2 items-center my-auto">
-              <div className="col-span-5 flex items-center justify-center">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-[2px] border-[#141416] flex flex-col items-center justify-center leading-none">
-                  <span className="font-display text-[19px] sm:text-[22px]">2nd</span>
-                  <span className="text-[6.5px] font-bold uppercase tracking-[0.14em]">PLACE</span>
-                </div>
-              </div>
-              <div className="col-span-7 grid grid-cols-2 gap-1.5">
-                <span className="h-5 rounded-[3px] border border-[#141416]/20 bg-[#F2F2F4]" />
-                <span className="h-5 rounded-[3px] border border-[#141416]/20 bg-[#141416]" />
-                <span className="h-5 rounded-[3px] border border-[#141416]/20 bg-[#F2F2F4]" />
-                <span className="h-5 rounded-[3px] border border-[#141416]/20 bg-[#F2F2F4]" />
-              </div>
-            </div>
-
-            <p className="text-[8px] font-medium text-[#141416]/75 truncate">
-              Gojan School of Business and Technology
-            </p>
-          </div>
-        </div>
-      )
-
-    case 'courses':
-      // Crisp Swiss white poster echoing the giant "2026" card
-      return (
-        <div className="relative h-full w-full bg-[#FAFAFA] text-[#121214] p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
-          <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-[#121214]/55">
-            <span>05 · Courses</span>
-            <span>5 Completed</span>
-          </div>
-
-          <div className="flex flex-wrap gap-1 my-auto py-1">
-            {['AWS', 'Google Cloud', 'GUVI & HCL', 'HP LIFE', 'Udemy'].map((label) => (
-              <span
-                key={label}
-                className="rounded-full border border-[#121214]/20 bg-[#F0F0F2] px-1.5 py-0.5 text-[7.8px] font-medium text-[#121214] whitespace-nowrap"
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex items-end justify-between gap-2">
-            <span className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[0.82] tracking-[-0.02em] text-[#121214] tabular-nums">
-              2026
-            </span>
-            <span className="text-[8px] font-mono uppercase tracking-[0.1em] text-[#121214]/60 whitespace-nowrap">
-              Cloud · Data · Python
-            </span>
-          </div>
-        </div>
-      )
-
-    case 'practice':
-    default:
-      // Vibrant rose-to-indigo gradient poster echoing the "NOVAGLAM" card
-      return (
+      {/* Subtle left contrast fade only on dark slides so text stays razor-sharp */}
+      {!slide.light ? (
         <div
-          className="relative h-full w-full text-white p-4 sm:p-5 flex flex-col justify-between overflow-hidden select-none"
+          className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-[52%]"
           style={{
-            background:
-              'radial-gradient(circle at 75% 22%, #E882BD 0%, transparent 56%), radial-gradient(circle at 18% 82%, #7D4E7B 0%, transparent 60%), linear-gradient(135deg, #BA5A94 0%, #3E284E 100%)',
+            background: `linear-gradient(90deg, ${slide.bgColor} 0%, ${slide.bgColor}E8 56%, transparent 100%)`,
           }}
-        >
-          <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-[0.14em] text-white/85">
-            <span>↗ Practice</span>
-            <span>DSA ↗</span>
-          </div>
-
-          <div className="my-auto text-center">
-            <p className="font-display text-[clamp(1.6rem,2.7vw,2.4rem)] leading-[0.9] tracking-[0.02em] uppercase text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.28)]">
-              133 SOLVED
-            </p>
-            <p className="text-[9.5px] font-medium text-white/92 mt-1">
-              CodeChef 3 Stars · Codeforces Pupil
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between text-[8.5px] font-mono text-white/85">
-            <span>LeetCode</span>
-            <span>{inModal ? 'External links below' : 'Profiles inside →'}</span>
-          </div>
-        </div>
-      )
-  }
+        />
+      ) : null}
+    </div>
+  )
 }
 
 export function Record() {
   const sectionRef = useRef<HTMLElement>(null)
-  const wordTopRef = useRef<HTMLDivElement>(null)
-  const wordBottomRef = useRef<HTMLDivElement>(null)
-  const centerNoteRef = useRef<HTMLParagraphElement>(null)
-  const cardRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const rangeRef = useRef<HTMLInputElement>(null)
-  const progressBarRef = useRef<HTMLDivElement>(null)
-  const stageLabelRef = useRef<HTMLSpanElement>(null)
+  const queueScrollRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const expandTimerRef = useRef<number | undefined>(undefined)
 
-  const targetPRef = useRef(0)
-  const currentPRef = useRef(0)
-  const autoPlayRef = useRef(false)
-  const speedRef = useRef<0.5 | 1 | 1.8>(1)
-  const metricsRef = useRef({ vw: 1440, vh: 900 })
-
-  const [selectedCard, setSelectedCard] = useState<RecordCardData | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [baseIndex, setBaseIndex] = useState(0)
+  const [expandAnim, setExpandAnim] = useState<ExpandAnim | null>(null)
+  const [autoPlay, setAutoPlay] = useState(true)
+  const [pausedByHover, setPausedByHover] = useState(false)
+  const [timerKey, setTimerKey] = useState(0)
+  const [selectedSlide, setSelectedSlide] = useState<RecordSlide | null>(null)
   const [indexOpen, setIndexOpen] = useState(false)
-  const [autoPlay, setAutoPlay] = useState(false)
-  const [speed, setSpeed] = useState<0.5 | 1 | 1.8>(1)
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
-  )
   const reduced = usePrefersReducedMotion()
 
-  useEffect(() => {
-    autoPlayRef.current = autoPlay
-  }, [autoPlay])
+  const activeSlide = SLIDES[activeIndex] ?? SLIDES[0]
+  const baseSlide = SLIDES[baseIndex] ?? SLIDES[0]
+  const isLight = Boolean(activeSlide.light)
 
-  useEffect(() => {
-    speedRef.current = speed
-  }, [speed])
+  // Ordered upcoming cards cycling endlessly just like the reference video
+  const queueSlides = SLIDES.slice(1).map((_, offset) => {
+    const idx = (activeIndex + offset + 1) % SLIDES.length
+    return { slide: SLIDES[idx], index: idx }
+  })
 
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const sync = () => setIsDesktop(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
+  const goToIndex = useCallback(
+    (nextIdx: number, sourceEl?: HTMLElement | null) => {
+      const normalized = ((nextIdx % SLIDES.length) + SLIDES.length) % SLIDES.length
+      if (normalized === activeIndex) return
 
-  const applyFrame = useCallback((pRaw: number) => {
-    const p = clamp01(pRaw)
-    const { vw, vh } = metricsRef.current
-
-    // Sync subtle progress scrubber without React re-renders
-    if (rangeRef.current) {
-      rangeRef.current.value = String(Math.round(p * 1000))
-    }
-    if (progressBarRef.current) {
-      progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`
-    }
-    if (stageLabelRef.current) {
-      stageLabelRef.current.textContent =
-        p < 0.14 ? 'INTRO' : p < 0.61 ? 'RIBBON' : 'ARCHIVE GRID'
-    }
-
-    // 1. Split Monumental Typography: "RECORD IN" & "MOTION" (legible on entry, zero sub-caption collision!)
-    const titleIn = easeOutCubic(clamp01(p / 0.18))
-    const titleParallax = clamp01((p - 0.16) / 0.5)
-    const titleFade = p < 0.52 ? 1 : 1 - clamp01((p - 0.52) / 0.1)
-
-    if (wordTopRef.current) {
-      const xVw = lerp(-28, -6, titleIn) + titleParallax * 46
-      wordTopRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, -94px, 0)`
-      wordTopRef.current.style.opacity = titleFade.toFixed(3)
-    }
-    if (wordBottomRef.current) {
-      const xVw = lerp(28, 6, titleIn) - titleParallax * 46
-      wordBottomRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, 94px, 0)`
-      wordBottomRef.current.style.opacity = titleFade.toFixed(3)
-    }
-    if (centerNoteRef.current) {
-      const noteOp = clamp01((p + 0.04) / 0.08) * (1 - clamp01((p - 0.5) / 0.1))
-      centerNoteRef.current.style.opacity = noteOp.toFixed(3)
-    }
-
-    // 2. Card dimensions for both 3D Ribbon & final 3×2 Grid
-    const cardW = Math.min(340, Math.max(230, vw * 0.232))
-    const cardH = cardW * 0.625
-    const gap = Math.min(26, Math.max(16, vw * 0.018))
-    const total = RECORD_CARDS.length
-
-    const rt = clamp01((p - 0.08) / 0.54) // Ribbon phase 0..1
-    const bell = Math.sin(Math.PI * clamp01((rt - 0.1) / 0.8))
-    const focus = lerp(-1.1, total + 0.7, rt)
-
-    for (let i = 0; i < total; i += 1) {
-      const el = cardRefs.current[i]
-      if (!el) continue
-
-      el.style.width = `${cardW.toFixed(1)}px`
-      el.style.height = `${cardH.toFixed(1)}px`
-
-      const col = i % 3
-      const row = Math.floor(i / 3)
-      const gridX = (col - 1) * (cardW + gap)
-      const gridY = (row - 0.5) * (cardH + gap) + 8
-
-      if (p < 0.61) {
-        // ACT 2: Swooping 3D Curved Ribbon across viewport center
-        const d = i - focus
-        const x = d * (cardW * 0.85)
-        const curveLift = -d * d * 20
-        const waveY = lerp(vh * 0.22, -vh * 0.36, rt) + d * lerp(-18, -26, rt)
-        const y = waveY + curveLift
-        const swell = bell * Math.exp(-d * d * 0.26)
-        const scale = 0.64 + swell * 0.72
-        const z = swell * 180 - Math.abs(d) * 52
-        const rotY = clamp(d * -24, -46, 46)
-        const rotZ = clamp(d * -3.5, -14, 14) + (0.5 - rt) * 5
-        const op =
-          p < 0.08
-            ? 0
-            : clamp01((p - 0.08) / 0.06) *
-              (1 - clamp01((p - 0.56) / 0.05)) *
-              (Math.abs(x) > vw * 0.78 ? 0 : 1)
-
-        el.style.transform = `perspective(1400px) translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`
-        el.style.opacity = op.toFixed(3)
-        el.style.zIndex = String(Math.round(50 - Math.abs(d) * 8))
-        el.style.pointerEvents = op > 0.25 ? 'auto' : 'none'
-      } else {
-        // ACT 3: Immediate Staggered 3D Drop-In to Dead-Symmetric 3×2 Grid (ZERO slicing!)
-        const dropStart = 0.61 + i * 0.025
-        const dropEnd = dropStart + 0.16
-        const dt = easeOutCubic(clamp01((p - dropStart) / (dropEnd - dropStart)))
-
-        const x = gridX
-        const y = lerp(gridY - vh * 0.34, gridY, dt)
-        const rotX = lerp(-20, 0, dt)
-        const rotY = lerp((col - 1) * -8, 0, dt)
-        const scale = lerp(0.92, 1, dt)
-        const op = clamp01(dt * 1.4)
-
-        el.style.transform = `perspective(1400px) translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`
-        el.style.opacity = op.toFixed(3)
-        el.style.zIndex = String(10 + i)
-        el.style.pointerEvents = dt > 0.2 ? 'auto' : 'none'
-      }
-    }
-  }, [])
-
-  // Main silky damped RAF scroll/autoplay engine
-  useEffect(() => {
-    if (!isDesktop || reduced) return
-
-    let rafId = 0
-    let lastTime = performance.now()
-
-    const measureScroll = () => {
-      metricsRef.current = { vw: window.innerWidth, vh: window.innerHeight }
+      const nextSlide = SLIDES[normalized]
       const section = sectionRef.current
-      if (!section) return
-      if (autoPlayRef.current) return
-      const rect = section.getBoundingClientRect()
-      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight)
-      targetPRef.current = clamp01(-rect.top / maxScroll)
-    }
 
-    const tick = (now: number) => {
-      const dtSec = Math.min(0.05, (now - lastTime) / 1000)
-      lastTime = now
-
-      if (autoPlayRef.current) {
-        const next = targetPRef.current + dtSec * 0.085 * speedRef.current
-        targetPRef.current = next >= 1 ? 0 : next
+      if (expandTimerRef.current) {
+        window.clearTimeout(expandTimerRef.current)
+        expandTimerRef.current = undefined
       }
 
-      // Smooth exponential damping — adjustable responsiveness by speed selector!
-      const damp = speedRef.current === 0.5 ? 4.2 : speedRef.current === 1.8 ? 11.5 : 7.5
-      const k = 1 - Math.exp(-damp * dtSec)
-      currentPRef.current += (targetPRef.current - currentPRef.current) * k
-      if (Math.abs(targetPRef.current - currentPRef.current) < 0.00025) {
-        currentPRef.current = targetPRef.current
+      if (reduced || !section) {
+        setActiveIndex(normalized)
+        setBaseIndex(normalized)
+        setExpandAnim(null)
+        setTimerKey((k) => k + 1)
+        return
       }
 
-      applyFrame(currentPRef.current)
-      rafId = requestAnimationFrame(tick)
-    }
-
-    measureScroll()
-    currentPRef.current = targetPRef.current
-    applyFrame(currentPRef.current)
-
-    const stopAutoOnWheel = () => {
-      if (autoPlayRef.current) {
-        autoPlayRef.current = false
-        setAutoPlay(false)
+      const sRect = section.getBoundingClientRect()
+      const cardEl = sourceEl ?? cardRefs.current[nextSlide.id] ?? null
+      let clipFrom = 'inset(38% 12% 18% 58% round 18px)'
+      if (cardEl) {
+        const cRect = cardEl.getBoundingClientRect()
+        const top = Math.max(0, cRect.top - sRect.top)
+        const left = Math.max(0, cRect.left - sRect.left)
+        const right = Math.max(0, sRect.right - cRect.right)
+        const bottom = Math.max(0, sRect.bottom - cRect.bottom)
+        clipFrom = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round 18px)`
       }
-    }
 
-    window.addEventListener('scroll', measureScroll, { passive: true })
-    window.addEventListener('wheel', stopAutoOnWheel, { passive: true })
-    window.addEventListener('resize', measureScroll, { passive: true })
-    rafId = requestAnimationFrame(tick)
+      setActiveIndex(normalized)
+      setTimerKey((k) => k + 1)
+      setExpandAnim({ slide: nextSlide, clipFrom, active: false })
 
-    return () => {
-      cancelAnimationFrame(rafId)
-      window.removeEventListener('scroll', measureScroll)
-      window.removeEventListener('wheel', stopAutoOnWheel)
-      window.removeEventListener('resize', measureScroll)
-    }
-  }, [isDesktop, reduced, applyFrame])
-
-  const jumpToProgress = useCallback(
-    (p: number) => {
-      const clamped = clamp01(p)
-      targetPRef.current = clamped
-      const section = sectionRef.current
-      if (!section || !isDesktop || reduced) return
-      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight)
-      const top = section.getBoundingClientRect().top + window.scrollY
-      window.scrollTo({
-        top: top + maxScroll * clamped,
-        behavior: 'smooth',
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setExpandAnim((prev) =>
+            prev && prev.slide.id === nextSlide.id ? { ...prev, active: true } : prev,
+          )
+        })
       })
+
+      expandTimerRef.current = window.setTimeout(() => {
+        setBaseIndex(normalized)
+        setExpandAnim(null)
+      }, EXPAND_MS + 40)
     },
-    [isDesktop, reduced],
+    [activeIndex, reduced],
   )
 
-  const handleScrub = useCallback(
-    (value: number) => {
-      setAutoPlay(false)
-      autoPlayRef.current = false
-      const p = clamp01(value / 1000)
-      targetPRef.current = p
-      const section = sectionRef.current
-      if (section && isDesktop && !reduced) {
-        const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight)
-        const top = section.getBoundingClientRect().top + window.scrollY
-        window.scrollTo({ top: top + maxScroll * p, behavior: 'auto' })
-      }
-    },
-    [isDesktop, reduced],
-  )
+  const handleNext = useCallback(() => {
+    const nextIdx = (activeIndex + 1) % SLIDES.length
+    goToIndex(nextIdx, cardRefs.current[SLIDES[nextIdx].id])
+  }, [activeIndex, goToIndex])
+
+  const handlePrev = useCallback(() => {
+    const prevIdx = (activeIndex - 1 + SLIDES.length) % SLIDES.length
+    goToIndex(prevIdx, null)
+  }, [activeIndex, goToIndex])
+
+  // Auto-advance timer matching the top gold bar in the reference video
+  useEffect(() => {
+    if (reduced || !autoPlay || pausedByHover || indexOpen || selectedSlide) return
+    const id = window.setTimeout(() => {
+      handleNext()
+    }, AUTO_INTERVAL_MS)
+    return () => window.clearTimeout(id)
+  }, [reduced, autoPlay, pausedByHover, indexOpen, selectedSlide, timerKey, handleNext])
+
+  // Reset horizontal queue scroll on mobile whenever the active slide changes
+  useEffect(() => {
+    queueScrollRef.current?.scrollTo({
+      left: 0,
+      behavior: reduced ? 'auto' : 'smooth',
+    })
+  }, [activeIndex, reduced])
 
   useEffect(() => {
-    if (!selectedCard && !indexOpen) return
+    return () => {
+      if (expandTimerRef.current) window.clearTimeout(expandTimerRef.current)
+    }
+  }, [])
+
+  // Keyboard shortcuts while Index or Detail modal is open
+  useEffect(() => {
+    if (!indexOpen && !selectedSlide) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setSelectedCard(null)
         setIndexOpen(false)
+        setSelectedSlide(null)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selectedCard, indexOpen])
+  }, [indexOpen, selectedSlide])
 
-  // Static clean gallery grid fallback (Mobile < 1024px OR reduced-motion)
-  if (!isDesktop || reduced) {
-    return (
-      <section
-        id="record"
-        data-surface="white"
-        aria-label="Record"
-        className="page-pad relative w-full bg-[#C0C1C4] text-[#171719] py-16 sm:py-24 overflow-x-clip"
-      >
-        <div className="max-w-[1160px] mx-auto flex flex-col gap-10">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#171719]/15 pb-6">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#171719]/60 mb-1">
-                Archive · 2020–2026
-              </p>
-              <h2 className="font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-[0.88] text-[#171719] uppercase">
-                Record in motion
-              </h2>
-            </div>
+  const isAutoRunning = !reduced && autoPlay && !pausedByHover && !indexOpen && !selectedSlide
+  const progressPct = ((activeIndex + 1) / SLIDES.length) * 100
 
-            <a
-              href={assetUrl(PERSON.resumePath)}
-              download="Hemankumar_C_Resume.pdf"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#171719] text-white px-5 text-[13.5px] font-medium no-underline hover:bg-[#2F4BD8] transition-colors"
-            >
-              Download resume
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {RECORD_CARDS.map((card) => (
-              <button
-                key={card.id}
-                type="button"
-                aria-label={`${card.category}: ${card.title}`}
-                onClick={() => setSelectedCard(card)}
-                className="group aspect-[16/10] rounded-[6px] overflow-hidden shadow-[0_14px_30px_-12px_rgba(0,0,0,0.28)] cursor-pointer text-left transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-cobalt"
-              >
-                <RecordCardVisual id={card.id} />
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#171719]/75 pt-2">
-            {PRACTICE_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#2F4BD8]"
-              >
-                {link.label}
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {selectedCard ? (
-          <RecordDetailModal card={selectedCard} onClose={() => setSelectedCard(null)} />
-        ) : null}
-      </section>
-    )
-  }
+  // Adaptive foreground tokens for dark slides (01–04) vs crisp white slides (05–06)
+  const inkPrimary = isLight ? 'text-[#141416]' : 'text-white'
+  const inkBody = isLight ? 'text-[#141416]/80' : 'text-white/85'
+  const inkMuted = isLight ? 'text-[#141416]/60' : 'text-white/65'
+  const barRule = isLight ? 'bg-[#141416]/85' : 'bg-white/90'
+  const btnOutline = isLight
+    ? 'border-[#141416]/32 bg-black/4 text-[#141416] hover:bg-[#141416] hover:text-white'
+    : 'border-white/40 bg-black/18 text-white hover:bg-white hover:text-[#110C18]'
+  const ctaSolid = isLight
+    ? 'bg-[#141416] text-white hover:bg-iris hover:text-[#140F08]'
+    : 'bg-white text-[#120D1A] hover:bg-iris hover:text-[#140F08]'
+  const trackBg = isLight ? 'bg-[#141416]/16' : 'bg-white/25'
 
   return (
     <section
       id="record"
       ref={sectionRef}
-      data-surface="white"
+      data-surface={isLight ? 'white' : 'pupil'}
       aria-label="Record"
-      className="relative w-full h-[360svh] bg-[#C0C1C4] text-[#171719]"
+      onMouseEnter={() => setPausedByHover(true)}
+      onMouseLeave={() => setPausedByHover(false)}
+      className={`relative w-full min-h-[100svh] overflow-hidden flex flex-col justify-between transition-colors duration-300 ${inkPrimary}`}
+      style={{ backgroundColor: baseSlide.bgColor }}
     >
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#C0C1C4] flex flex-col justify-between">
-        {/* Top Minimal Chrome (mirrors reference layout) */}
-        <div className="page-pad relative z-40 flex items-center justify-between pt-5 sm:pt-6">
-          <div className="flex items-center gap-4">
-            <span className="font-display text-[17px] tracking-[0.04em] text-[#171719] uppercase">
-              Record
-            </span>
-            <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#171719]/55">
-              2020 — 2026
-            </span>
-          </div>
+      {/* 1. Base Full-Bleed Image Stage */}
+      <SlideBackdrop slide={baseSlide} />
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIndexOpen((o) => !o)}
-              className="min-h-[34px] rounded-full border border-[#171719]/28 bg-white/30 px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#171719] hover:bg-white/65 transition-colors cursor-pointer"
-            >
-              {indexOpen ? 'Close Index' : 'Index'}
-            </button>
-            <a
-              href={assetUrl(PERSON.resumePath)}
-              download="Hemankumar_C_Resume.pdf"
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#171719] text-white px-4 text-[11px] font-semibold uppercase tracking-[0.12em] no-underline hover:bg-[#2F4BD8] transition-colors"
-            >
-              Resume PDF
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
+      {/* 2. Expanding Card Morph Layer (exact video transition via GPU clip-path) */}
+      {expandAnim ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[2]"
+          style={{
+            clipPath: expandAnim.active
+              ? 'inset(0px 0px 0px 0px round 0px)'
+              : expandAnim.clipFrom,
+            transition: `clip-path ${EXPAND_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+          }}
+        >
+          <SlideBackdrop slide={expandAnim.slide} />
+        </div>
+      ) : null}
+
+      {/* Top thin amber timer progress bar */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none relative z-30 h-[3px] w-full overflow-hidden ${
+          isLight ? 'bg-black/8' : 'bg-white/12'
+        }`}
+      >
+        {isAutoRunning ? (
+          <motion.div
+            key={timerKey}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: AUTO_INTERVAL_MS / 1000, ease: 'linear' }}
+            className="h-full w-full origin-left bg-iris"
+          />
+        ) : (
+          <div
+            className="h-full origin-left bg-iris transition-transform duration-300"
+            style={{ transform: `scaleX(${progressPct / 100})` }}
+          />
+        )}
+      </div>
+
+      {/* Top Minimal Header Chrome */}
+      <div className="page-pad relative z-20 flex items-center justify-between pt-3.5 sm:pt-6">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className={`w-2.5 h-2.5 rounded-full border shrink-0 ${
+              isLight ? 'border-[#141416]/50' : 'border-white/75'
+            }`}
+            style={{ backgroundColor: activeSlide.swatch }}
+          />
+          <span
+            className={`font-mono text-[11px] uppercase tracking-[0.2em] whitespace-nowrap transition-colors duration-300 ${inkPrimary}`}
+          >
+            Record<span className="hidden sm:inline"> · 2020 — 2026</span>
+          </span>
         </div>
 
-        {/* Central 3D Scroll Stage (no preserve-3d parent so cards never slice through each other!) */}
-        <div className="relative flex-1 w-full overflow-hidden">
-          {/* Monumental Parting Display Typography ("RECORD IN" / "MOTION") */}
-          <div className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0 overflow-hidden">
-            <div
-              ref={wordTopRef}
-              className="absolute font-sans font-medium text-[clamp(3.8rem,8.4vw,7.4rem)] leading-[0.86] tracking-[-0.04em] text-[#222224] whitespace-nowrap will-change-transform"
-            >
-              RECORD IN
-            </div>
-            <p
-              ref={centerNoteRef}
-              className="absolute text-center text-[10px] font-mono uppercase tracking-[0.14em] leading-[1.35] text-[#171719]/62 max-w-[30ch]"
-            >
-              Internships, degree, award &amp; practice
-              <br />
-              scroll to control speed
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            onClick={() => setIndexOpen(true)}
+            className={`min-h-[34px] rounded-full border backdrop-blur-xs px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${btnOutline}`}
+          >
+            Index
+          </button>
+          <a
+            href={assetUrl(PERSON.resumePath)}
+            download="Hemankumar_C_Resume.pdf"
+            className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-3.5 sm:px-4 text-[11px] font-semibold uppercase tracking-[0.12em] no-underline transition-colors ${ctaSolid}`}
+          >
+            Resume
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      {/* Main Split Editorial Showcase */}
+      <div className="page-pad relative z-20 flex-1 w-full max-w-[1440px] mx-auto py-3 sm:py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 items-end gap-3.5 sm:gap-5 lg:gap-6">
+        {/* Mobile Active Image Frame (shows full relatable graphic clearly above headline) */}
+        <div
+          className={`lg:hidden w-full h-[142px] sm:h-[200px] flex items-center justify-center rounded-[14px] overflow-hidden p-2 ${
+            isLight ? 'border border-black/10' : 'border border-white/14'
+          }`}
+        >
+          <img
+            key={`mob-${activeSlide.id}`}
+            src={assetUrl(activeSlide.imagePath)}
+            alt={activeSlide.imageAlt}
+            decoding="async"
+            draggable={false}
+            className="max-h-full max-w-full object-contain rounded-[8px] select-none"
+          />
+        </div>
+
+        {/* LEFT: Giant Condensed Headline + Real Summary + Amber Bookmark & Pill CTA */}
+        <div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-end pb-0.5 sm:pb-6">
+          <motion.div
+            key={activeSlide.id}
+            initial={reduced ? undefined : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col gap-2 sm:gap-4"
+          >
+            <span aria-hidden="true" className={`block w-8 h-[2px] ${barRule}`} />
+
+            <p className={`text-[13px] sm:text-[15.5px] font-medium tracking-[0.02em] ${inkBody}`}>
+              {activeSlide.kicker}
             </p>
-            <div
-              ref={wordBottomRef}
-              className="absolute font-sans font-medium text-[clamp(3.8rem,8.4vw,7.4rem)] leading-[0.86] tracking-[-0.04em] text-[#222224] whitespace-nowrap will-change-transform"
-            >
-              MOTION
-            </div>
-          </div>
 
-          {/* 6 Interactive 3D Cards riding Ribbon → Dropping into 3×2 Grid */}
-          <div className="absolute inset-0">
-            {RECORD_CARDS.map((card, i) => (
+            <h2
+              className={`font-display uppercase leading-[0.88] tracking-[0.015em] ${inkPrimary}`}
+              style={{ fontSize: 'clamp(2.35rem, 5.5vw, 5.0rem)' }}
+            >
+              {activeSlide.headline[0]}
+              <br />
+              {activeSlide.headline[1]}
+            </h2>
+
+            <p className={`text-[13px] sm:text-[15.5px] leading-[1.45] sm:leading-[1.5] max-w-[38ch] line-clamp-3 sm:line-clamp-none ${inkBody}`}>
+              {activeSlide.summary}
+            </p>
+
+            <p className={`text-[10.5px] sm:text-[12.5px] font-mono uppercase tracking-[0.1em] truncate ${inkMuted}`}>
+              {activeSlide.subtitle}
+            </p>
+
+            <div className="flex items-center gap-3 pt-1 sm:pt-2">
               <button
-                key={card.id}
-                ref={(el) => {
-                  cardRefs.current[i] = el
-                }}
                 type="button"
-                onClick={() => setSelectedCard(card)}
-                aria-label={`${card.category}: ${card.title}`}
-                style={{
-                  position: 'absolute',
-                  left: '50%',
-                  top: '50%',
-                  opacity: 0,
-                  willChange: 'transform, opacity',
-                }}
-                className="group rounded-[4px] overflow-hidden shadow-[0_22px_50px_-14px_rgba(12,12,16,0.42)] hover:shadow-[0_28px_60px_-12px_rgba(12,12,16,0.58)] cursor-pointer text-left focus-visible:outline-cobalt"
+                onClick={() => setIndexOpen(true)}
+                aria-label="Open full record index"
+                title="Open full index"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-iris text-[#140F08] flex items-center justify-center hover:scale-105 transition-transform cursor-pointer shrink-0 shadow-[0_8px_24px_rgba(255,176,46,0.35)]"
               >
-                <RecordCardVisual id={card.id} />
+                <Bookmark className="w-4 h-4 fill-current" aria-hidden="true" />
               </button>
-            ))}
-          </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedSlide(activeSlide)}
+                className={`min-h-[40px] sm:min-h-[44px] rounded-full border backdrop-blur-xs px-5 sm:px-6 text-[11px] sm:text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${btnOutline}`}
+              >
+                {activeSlide.ctaLabel}
+              </button>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Bottom Minimal Bar + Scroll Speed / Scrub Controller */}
-        <div className="page-pad relative z-40 pb-5 pt-2 flex items-center justify-between gap-4">
-          <p className="hidden md:block text-[10.5px] leading-[1.35] text-[#171719]/65 max-w-[30ch]">
-            Scroll slowly or drag the timeline to glide through all six milestones. Click any card for full details.
-          </p>
+        {/* RIGHT: Horizontal Row of Vertical Image Cards (3 full + 1 peeking edge on desktop) */}
+        <div className="lg:col-span-7 xl:col-span-7 flex flex-col justify-end lg:pb-6 overflow-hidden lg:-mr-[clamp(20px,2.4vw,48px)]">
+          <div
+            ref={queueScrollRef}
+            className="flex items-end gap-3.5 sm:gap-5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {queueSlides.slice(0, 4).map(({ slide, index }, pos) => {
+              const cardLight = Boolean(slide.light)
+              return (
+                <motion.button
+                  key={slide.id}
+                  ref={(el) => {
+                    cardRefs.current[slide.id] = el
+                  }}
+                  type="button"
+                  layout={!reduced}
+                  onClick={(e) => goToIndex(index, e.currentTarget)}
+                  aria-label={`Show ${slide.num} ${slide.category}: ${slide.headline.join(' ')}`}
+                  initial={reduced ? undefined : { opacity: 0.72, x: 28 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.55, delay: pos * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ backgroundColor: slide.bgColor }}
+                  className={`group relative shrink-0 snap-start w-[158px] sm:w-[196px] xl:w-[214px] h-[176px] sm:h-[272px] xl:h-[302px] rounded-[16px] overflow-hidden border text-left cursor-pointer shadow-[0_24px_54px_-14px_rgba(0,0,0,0.48)] transition-transform duration-300 hover:-translate-y-2 focus-visible:outline-iris ${
+                    cardLight ? 'border-black/14' : 'border-white/20'
+                  }`}
+                >
+                  {/* Card Artwork */}
+                  <img
+                    src={assetUrl(slide.imagePath)}
+                    alt=""
+                    decoding="async"
+                    draggable={false}
+                    className={`absolute inset-0 w-full h-full transition-transform duration-500 group-hover:scale-105 select-none ${
+                      slide.cardFit === 'contain'
+                        ? 'object-contain p-3 pb-16'
+                        : 'object-cover'
+                    }`}
+                    style={{ objectPosition: slide.cardObjectPos ?? 'center center' }}
+                  />
 
-          {/* Minimal Speed & Scrub Control Pill */}
-          <div className="mx-auto md:mx-0 flex items-center gap-3 rounded-full bg-[#171719]/8 border border-[#171719]/16 backdrop-blur-xs px-3.5 py-1.5">
+                  {/* Bottom legibility fade matched to light vs dark card */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background: cardLight
+                        ? 'linear-gradient(180deg, rgba(255,255,255,0) 46%, rgba(255,255,255,0.9) 74%, rgba(255,255,255,0.98) 100%)'
+                        : 'linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.08) 32%, rgba(0,0,0,0.82) 68%, rgba(0,0,0,0.96) 100%)',
+                    }}
+                  />
+
+                  {/* Top corner crisp pill numeral (always high-contrast even over light infographics) */}
+                  <span
+                    className={`absolute top-2.5 left-3 font-mono text-[10px] tracking-[0.14em] tabular-nums px-1.5 py-0.5 rounded-[4px] ${
+                      cardLight
+                        ? 'bg-white/85 text-[#141416]'
+                        : 'bg-black/62 text-white backdrop-blur-xs'
+                    }`}
+                  >
+                    {slide.num}
+                  </span>
+
+                  {/* Bottom card title matching Globe Express card hierarchy */}
+                  <div className="relative z-10 h-full p-3 sm:p-5 flex flex-col justify-end gap-0.5 sm:gap-1">
+                    <span
+                      aria-hidden="true"
+                      className={`block w-4 h-[1.5px] mb-0.5 ${
+                        cardLight ? 'bg-[#141416]/75' : 'bg-white/85'
+                      }`}
+                    />
+                    <p
+                      className={`text-[10px] sm:text-[10.5px] leading-tight truncate ${
+                        cardLight ? 'text-[#141416]/75' : 'text-white/88'
+                      }`}
+                    >
+                      {slide.cardMeta}
+                    </p>
+                    <p
+                      className={`font-display text-[19px] sm:text-[25px] uppercase leading-[0.9] tracking-[0.015em] ${
+                        cardLight ? 'text-[#141416]' : 'text-white'
+                      }`}
+                    >
+                      {slide.cardTitle[0]}
+                      <br />
+                      {slide.cardTitle[1]}
+                    </p>
+                  </div>
+                </motion.button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Controls Strip: ‹ › + Play/Pause + Progress Line + Bold Slide Counter */}
+      <div className="page-pad relative z-20 w-full max-w-[1440px] mx-auto pb-4 sm:pb-9 flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous milestone"
+            className={`w-11 h-11 rounded-full border backdrop-blur-xs flex items-center justify-center transition-colors cursor-pointer ${btnOutline}`}
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next milestone"
+            className={`w-11 h-11 rounded-full border backdrop-blur-xs flex items-center justify-center transition-colors cursor-pointer ${btnOutline}`}
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+          {!reduced ? (
             <button
               type="button"
               onClick={() => setAutoPlay((v) => !v)}
-              aria-label={autoPlay ? 'Pause auto glide' : 'Play auto glide'}
-              className="w-7 h-7 rounded-full bg-[#171719] text-white flex items-center justify-center hover:bg-[#2F4BD8] transition-colors cursor-pointer shrink-0"
+              aria-label={autoPlay ? 'Pause auto advance' : 'Play auto advance'}
+              title={autoPlay ? 'Pause auto advance' : 'Resume auto advance'}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${btnOutline}`}
             >
-              {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 ml-0.5" />}
+              {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
             </button>
-
-            <div className="flex items-center gap-2">
-              <span
-                ref={stageLabelRef}
-                className="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#171719]/75 w-[86px] shrink-0"
-              >
-                INTRO
-              </span>
-              <div className="relative w-28 sm:w-40 flex items-center">
-                <div className="pointer-events-none absolute inset-x-0 h-[2px] rounded-full bg-[#171719]/18 overflow-hidden">
-                  <div
-                    ref={progressBarRef}
-                    className="h-full w-full origin-left bg-[#171719]"
-                    style={{ transform: 'scaleX(0)' }}
-                  />
-                </div>
-                <input
-                  ref={rangeRef}
-                  type="range"
-                  min={0}
-                  max={1000}
-                  defaultValue={0}
-                  aria-label="Scrub record showcase progress"
-                  onChange={(e) => handleScrub(Number(e.target.value))}
-                  className="relative z-10 w-full h-5 opacity-0 cursor-pointer"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 border-l border-[#171719]/18 pl-2">
-              {([0.5, 1, 1.8] as const).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSpeed(s)}
-                  className={`rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold transition-colors cursor-pointer ${
-                    speed === s
-                      ? 'bg-[#171719] text-white'
-                      : 'text-[#171719]/65 hover:text-[#171719]'
-                  }`}
-                >
-                  {s === 1.8 ? 'Fast' : `${s}×`}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => jumpToProgress(0.96)}
-            className="hidden sm:inline-flex items-center gap-1.5 text-[10.5px] font-mono font-semibold uppercase tracking-[0.12em] text-[#171719]/80 border-b border-[#171719]/40 pb-0.5 hover:text-[#2F4BD8] hover:border-[#2F4BD8] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            Jump to Grid →
-          </button>
+          ) : null}
         </div>
 
-        {/* Full Record Index Drawer (portaled to body so it covers fixed nav & mascot cleanly!) */}
-        {indexOpen && typeof document !== 'undefined'
-          ? createPortal(
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Complete Record Index"
-                className="fixed inset-0 z-[80] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-                onClick={() => setIndexOpen(false)}
-              >
-            <div
-              className="w-full max-w-[780px] max-h-[85svh] overflow-y-auto rounded-[18px] bg-[#F5F4F2] text-[#171719] p-6 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.4)]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#171719]/15">
-                <h3 className="font-display text-[28px] leading-none uppercase">
-                  Full Record Index
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setIndexOpen(false)}
-                  aria-label="Close index"
-                  className="w-9 h-9 rounded-full border border-[#171719]/20 flex items-center justify-center hover:bg-[#171719] hover:text-white transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+        {/* Thin horizontal track line */}
+        <div className={`flex-1 h-[2px] overflow-hidden rounded-full ${trackBg}`}>
+          <div
+            className="h-full bg-iris transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
 
-              <table className="w-full border-collapse text-left text-[14.5px] mt-2">
-                <tbody>
-                  {EXPERIENCE.map((item, idx) => (
-                    <tr key={item.role} className="border-b border-[#171719]/12 align-top">
-                      <th scope="row" className="py-3.5 pr-5 w-[30%] font-normal text-[#171719]/60">
-                        {idx === 0 ? (
-                          <span className="block font-semibold text-[#171719] mb-0.5">Experience</span>
-                        ) : null}
-                        {item.dates}
-                      </th>
-                      <td className="py-3.5">
-                        <p className="font-semibold">{item.role}, {item.org}</p>
-                        <p className="text-[#171719]/70 mt-0.5">{item.detail}</p>
-                      </td>
-                    </tr>
-                  ))}
-                  {EDUCATION.map((item, idx) => (
-                    <tr key={item.degree} className="border-b border-[#171719]/12 align-top">
-                      <th scope="row" className="py-3.5 pr-5 font-normal text-[#171719]/60">
-                        {idx === 0 ? (
-                          <span className="block font-semibold text-[#171719] mb-0.5">Education</span>
-                        ) : null}
-                        {item.dates}
-                      </th>
-                      <td className="py-3.5">
-                        <p className="font-semibold">{item.degree}</p>
-                        <p className="text-[#171719]/70 mt-0.5">{item.org}</p>
-                      </td>
-                    </tr>
-                  ))}
-                  <tr className="border-b border-[#171719]/12 align-top">
-                    <th scope="row" className="py-3.5 pr-5 font-semibold">Award</th>
-                    <td className="py-3.5">{AWARD}</td>
-                  </tr>
-                  <tr className="border-b border-[#171719]/12 align-top">
-                    <th scope="row" className="py-3.5 pr-5 font-semibold">Courses</th>
-                    <td className="py-3.5">
-                      <ul className="flex flex-col gap-1">
-                        {COURSES.map((c) => <li key={c}>{c}</li>)}
-                      </ul>
-                    </td>
-                  </tr>
-                  <tr className="align-top">
-                    <th scope="row" className="py-3.5 pr-5 font-semibold">Practice</th>
-                    <td className="py-3.5 flex flex-wrap gap-x-5 gap-y-2">
-                      {PRACTICE_LINKS.map((link) => (
-                        <a
-                          key={link.label}
-                          href={link.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#2F4BD8]"
-                        >
-                          {link.label}
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
-                      ))}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>,
-              document.body,
-            )
-          : null}
-
-        {selectedCard ? (
-          <RecordDetailModal card={selectedCard} onClose={() => setSelectedCard(null)} />
-        ) : null}
+        {/* Bold Display Counter ("01" .. "06") */}
+        <span
+          aria-live="polite"
+          className={`font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-none tabular-nums shrink-0 ${inkPrimary}`}
+        >
+          {activeSlide.num}
+        </span>
       </div>
+
+      {/* Portaled Full Record Index Drawer */}
+      {indexOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Complete Record Index"
+              className="fixed inset-0 z-[80] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+              onClick={() => setIndexOpen(false)}
+            >
+              <div
+                className="w-full max-w-[780px] max-h-[85svh] overflow-y-auto rounded-[18px] bg-[#120D1A] border border-white/14 text-white p-6 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.65)]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between gap-4 pb-4 border-b border-white/14">
+                  <h3 className="font-display text-[28px] leading-none uppercase">
+                    Full Record Index
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setIndexOpen(false)}
+                    aria-label="Close index"
+                    className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center hover:bg-white hover:text-[#120D1A] transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <table className="w-full border-collapse text-left text-[14.5px] mt-2">
+                  <tbody>
+                    {EXPERIENCE.map((item, idx) => (
+                      <tr key={item.role} className="border-b border-white/12 align-top">
+                        <th scope="row" className="py-3.5 pr-5 w-[30%] font-normal text-white/60">
+                          {idx === 0 ? (
+                            <span className="block font-semibold text-white mb-0.5">Experience</span>
+                          ) : null}
+                          {item.dates}
+                        </th>
+                        <td className="py-3.5">
+                          <p className="font-semibold text-white">
+                            {item.role}, {item.org}
+                          </p>
+                          <p className="text-white/75 mt-0.5">{item.detail}</p>
+                        </td>
+                      </tr>
+                    ))}
+                    {EDUCATION.map((item, idx) => (
+                      <tr key={item.degree} className="border-b border-white/12 align-top">
+                        <th scope="row" className="py-3.5 pr-5 font-normal text-white/60">
+                          {idx === 0 ? (
+                            <span className="block font-semibold text-white mb-0.5">Education</span>
+                          ) : null}
+                          {item.dates}
+                        </th>
+                        <td className="py-3.5">
+                          <p className="font-semibold text-white">{item.degree}</p>
+                          <p className="text-white/75 mt-0.5">{item.org}</p>
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="border-b border-white/12 align-top">
+                      <th scope="row" className="py-3.5 pr-5 font-semibold text-white">
+                        Award
+                      </th>
+                      <td className="py-3.5 text-white/85">{AWARD}</td>
+                    </tr>
+                    <tr className="border-b border-white/12 align-top">
+                      <th scope="row" className="py-3.5 pr-5 font-semibold text-white">
+                        Courses
+                      </th>
+                      <td className="py-3.5 text-white/85">
+                        <ul className="flex flex-col gap-1">
+                          {COURSES.map((c) => (
+                            <li key={c}>{c}</li>
+                          ))}
+                        </ul>
+                      </td>
+                    </tr>
+                    <tr className="align-top">
+                      <th scope="row" className="py-3.5 pr-5 font-semibold text-white">
+                        Practice
+                      </th>
+                      <td className="py-3.5 flex flex-wrap gap-x-5 gap-y-2">
+                        {PRACTICE_LINKS.map((link) => (
+                          <a
+                            key={link.label}
+                            href={link.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-iris underline underline-offset-4 hover:text-white"
+                          >
+                            {link.label}
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </a>
+                        ))}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+
+      {/* Portaled Slide Detail Modal */}
+      {selectedSlide ? (
+        <RecordDetailModal slide={selectedSlide} onClose={() => setSelectedSlide(null)} />
+      ) : null}
     </section>
   )
 }
 
 function RecordDetailModal({
-  card,
+  slide,
   onClose,
 }: {
-  card: RecordCardData
+  slide: RecordSlide
   onClose: () => void
 }) {
   if (typeof document === 'undefined') return null
+  const isLight = Boolean(slide.light)
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${card.category}: ${card.title}`}
-      className="fixed inset-0 z-[80] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+      aria-label={`${slide.category}: ${slide.headline.join(' ')}`}
+      className="fixed inset-0 z-[80] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[540px] rounded-[18px] overflow-hidden bg-[#F5F4F2] text-[#171719] shadow-[0_32px_80px_rgba(0,0,0,0.45)]"
+        className="w-full max-w-[540px] rounded-[18px] overflow-hidden bg-[#120D1A] border border-white/15 text-white shadow-[0_32px_80px_rgba(0,0,0,0.65)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="h-[220px] w-full">
-          <RecordCardVisual id={card.id} inModal />
+        <div
+          className="relative h-[200px] w-full p-5 flex items-center justify-center overflow-hidden"
+          style={{ backgroundColor: slide.bgColor }}
+        >
+          <img
+            src={assetUrl(slide.imagePath)}
+            alt={slide.imageAlt}
+            className="max-h-full max-w-full object-contain rounded-[8px] select-none"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close detail"
+            className={`absolute top-4 right-4 w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+              isLight
+                ? 'border-[#141416]/25 bg-white/85 text-[#141416] hover:bg-[#141416] hover:text-white'
+                : 'border-white/30 bg-black/40 text-white hover:bg-white hover:text-[#120D1A]'
+            }`}
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <div className="p-6 flex flex-col gap-3">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#171719]/60">
-                {card.category}{card.dates ? ` · ${card.dates}` : ''}
-              </p>
-              <h3 className="font-display text-[28px] leading-[0.98] mt-1">
-                {card.title}
-              </h3>
-              <p className="text-[14.5px] text-[#171719]/75 mt-0.5">
-                {card.subtitle}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close detail"
-              className="w-9 h-9 rounded-full border border-[#171719]/20 flex items-center justify-center hover:bg-[#171719] hover:text-white transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
 
-          <ul className="flex flex-col gap-1.5 border-t border-[#171719]/15 pt-3 text-[14.5px] leading-[1.48] text-[#171719]/85">
-            {card.details.map((line) => (
-              <li key={line}>{line}</li>
+        <div className="p-6 flex flex-col gap-3">
+          <div>
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/60">
+              {slide.num} · {slide.kicker}
+            </p>
+            <h3 className="font-display text-[30px] leading-[0.92] uppercase text-white mt-1">
+              {slide.headline[0]} {slide.headline[1]}
+            </h3>
+            <p className="text-[14px] text-white/75 mt-1">{slide.subtitle}</p>
+          </div>
+          <ul className="flex flex-col gap-2 border-t border-white/14 pt-3 text-[14.5px] leading-[1.5] text-white/85">
+            {slide.details.map((line) => (
+              <li key={line} className="flex items-start gap-2.5">
+                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-iris shrink-0" />
+                <span>{line}</span>
+              </li>
             ))}
           </ul>
 
-          {card.links ? (
+          {slide.links ? (
             <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2">
-              {card.links.map((link) => (
+              {slide.links.map((link) => (
                 <a
                   key={link.label}
                   href={link.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[14px] text-[#2F4BD8] underline underline-offset-4 hover:text-[#171719]"
+                  className="inline-flex items-center gap-1 font-medium text-[14px] text-iris underline underline-offset-4 hover:text-white"
                 >
                   {link.label}
                   <ArrowUpRight className="w-3.5 h-3.5" />
