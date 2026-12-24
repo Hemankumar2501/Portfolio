@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CompactNav } from './components/CompactNav'
+import MarbleAvalanche from './components/originkit/ui/marble-avalanche'
 import { assetUrl } from './content'
 import { Contact } from './sections/Contact'
 import { Hero } from './sections/Hero'
@@ -47,6 +48,15 @@ export function App() {
         <Work tourismRows={tourismRows} />
         <Record />
         <Contact />
+        <section
+          id="marbles"
+          aria-label="Interactive glass marbles"
+          className="relative w-full bg-[#0E0807] flex items-center justify-center overflow-hidden"
+        >
+          <div className="w-full h-[clamp(360px,66.67vw,100svh)]">
+            <MarbleAvalanche />
+          </div>
+        </section>
       </main>
     </>
   )
