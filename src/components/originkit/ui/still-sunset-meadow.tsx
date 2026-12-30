@@ -775,6 +775,12 @@ varying vec2 vUv;
 void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }
 `
 
+/** On the far plane, so the depth test skips every sky pixel something already covers. */
+const SKY_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }
+`
+
 const SKY_FRAG = /* glsl */ `
 uniform float uAspect;
 uniform float uHy;
@@ -899,6 +905,17 @@ void main() {
 const FACES_GROUNDED = [0, 1, 2, 4]
 const FACES_ALOFT = [0, 1, 3, 4]
 
+/** Instances sorted near to far (centre z, largest first), for early depth rejection. */
+function nearestFirst(data: number[]): Float32Array {
+    const count = data.length / STRIDE
+    const order = Array.from({ length: count }, (_, i) => i).sort((a, b) => data[b * STRIDE + 2] - data[a * STRIDE + 2])
+    const out = new Float32Array(data.length)
+    order.forEach((from, to) => {
+        for (let k = 0; k < STRIDE; k++) out[to * STRIDE + k] = data[from * STRIDE + k]
+    })
+    return out
+}
+
 function instanced(base: THREE.BoxGeometry, faces: number[], data: number[]) {
     const g = new THREE.InstancedBufferGeometry()
     g.setAttribute("position", base.getAttribute("position").clone())
@@ -907,7 +924,7 @@ function instanced(base: THREE.BoxGeometry, faces: number[], data: number[]) {
     const sub: number[] = []
     for (const face of faces) for (let i = 0; i < 6; i++) sub.push(idx[face * 6 + i])
     g.setIndex(sub)
-    const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(data), STRIDE)
+    const ib = new THREE.InstancedInterleavedBuffer(nearestFirst(data), STRIDE)
     g.setAttribute("aCenter", new THREE.InterleavedBufferAttribute(ib, 3, 0))
     g.setAttribute("aSize", new THREE.InterleavedBufferAttribute(ib, 3, 3))
     g.setAttribute("aColor", new THREE.InterleavedBufferAttribute(ib, 4, 6))
@@ -1036,9 +1053,8 @@ function __OriginkitBase_MeadowBlush(props: MeadowBlushProps) {
             },
         })
         const skyMat = new THREE.ShaderMaterial({
-            vertexShader: SCREEN_VERT,
+            vertexShader: SKY_VERT,
             fragmentShader: SKY_FRAG,
-            depthTest: false,
             depthWrite: false,
             uniforms: {
                 uAspect: shared.uAspect,
@@ -1101,10 +1117,11 @@ function __OriginkitBase_MeadowBlush(props: MeadowBlushProps) {
 
         const skyMesh = new THREE.Mesh(tri, skyMat)
         skyMesh.frustumCulled = false
-        skyMesh.renderOrder = -1
+        skyMesh.renderOrder = 3
         const groundGeo = new THREE.PlaneGeometry(8000, 8000).rotateX(-Math.PI / 2).translate(0, 0, -3950)
         const ground = new THREE.Mesh(groundGeo, groundMat)
         ground.frustumCulled = false
+        ground.renderOrder = 2
 
         const mainScene = new THREE.Scene()
         mainScene.add(skyMesh, ground)
@@ -1113,8 +1130,7 @@ function __OriginkitBase_MeadowBlush(props: MeadowBlushProps) {
         const box = new THREE.BoxGeometry(1, 1, 1)
         let meshes: THREE.Mesh[] = []
 
-        // Two blurred layers: the soft band renders at full size (MSAA, so
-        // it is crisp when Depth Blur is 0), the foreground at half.
+        // Two blurred layers: the soft band renders at half size, the foreground at a quarter.
         const rtOpts = { depthBuffer: true, type: THREE.UnsignedByteType }
         const softRT = new THREE.WebGLRenderTarget(1, 1, { ...rtOpts, samples: 4 })
         const softTmp = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false })
@@ -1196,19 +1212,23 @@ function __OriginkitBase_MeadowBlush(props: MeadowBlushProps) {
         let W = 0
         let H = 0
         let dpr = 1
+        // 1 unless this machine proves too slow for full sharpness (see governor)
+        let quality = 1
         const resize = () => {
             W = host.clientWidth
             H = host.clientHeight
-            dpr = Math.min(2, window.devicePixelRatio || 1)
+            const native = Math.min(2, window.devicePixelRatio || 1)
+            dpr = Math.max(Math.min(1, native), native * quality)
             if (W < 2 || H < 2) return
             renderer.setPixelRatio(dpr)
             renderer.setSize(W, H, false)
             const fw = Math.round(W * dpr)
             const fh = Math.round(H * dpr)
-            softRT.setSize(fw, fh)
-            softTmp.setSize(fw, fh)
-            nearRT.setSize(Math.ceil(fw / 2), Math.ceil(fh / 2))
-            nearTmp.setSize(Math.ceil(fw / 2), Math.ceil(fh / 2))
+            // Both layers are blurred, so the detail a bigger buffer holds never reaches the screen
+            softRT.setSize(Math.ceil(fw / 2), Math.ceil(fh / 2))
+            softTmp.setSize(Math.ceil(fw / 2), Math.ceil(fh / 2))
+            nearRT.setSize(Math.ceil(fw / 4), Math.ceil(fh / 4))
+            nearTmp.setSize(Math.ceil(fw / 4), Math.ceil(fh / 4))
             sizeGrid(W / H)
         }
         resize()
@@ -1218,7 +1238,7 @@ function __OriginkitBase_MeadowBlush(props: MeadowBlushProps) {
         let visible = true
         const io =
             typeof IntersectionObserver !== "undefined"
-                ? new IntersectionObserver((en) => (visible = en.some((e) => e.isIntersecting)), { rootMargin: "128px" })
+                ? new IntersectionObserver((en) => (visible = en.some((e) => e.isIntersecting)), { rootMargin: "-1px" } /* merely touching the screen edge is not visible */)
                 : null
         io?.observe(host)
 
@@ -1265,6 +1285,8 @@ function __OriginkitBase_MeadowBlush(props: MeadowBlushProps) {
                 new THREE.Mesh(instanced(box, FACES_GROUNDED, b.near), voxelMat),
             ]
             for (const m of meshes) m.frustumCulled = false
+            // Nearest first: grass, clouds, ground, sky. Hidden pixels are then never shaded.
+            meshes[2].renderOrder = 1
             mainScene.add(meshes[0], meshes[2])
             softScene.add(meshes[1])
             nearScene.add(meshes[3])
@@ -1306,11 +1328,34 @@ function __OriginkitBase_MeadowBlush(props: MeadowBlushProps) {
         let keyDir = -1
         let last = -1
         let raf = 0
+        // Governor: when a run of frames averages under ~45 fps, draw fewer pixels.
+        // It never goes below one pixel per CSS pixel, so ordinary screens are untouched.
+        let slowTime = 0
+        let slowFrames = -20 // the first frames carry one-off setup work
+        const govern = (ms: number) => {
+            if (ms > 250) return // a paused tab, not a slow one
+            slowFrames++
+            if (slowFrames <= 0) return
+            slowTime += ms
+            if (slowFrames < 30) return
+            const average = slowTime / slowFrames
+            slowTime = 0
+            slowFrames = 0
+            if (average > 22 && dpr > 1.01) {
+                // One jump sized to the shortfall: every resize costs a moment itself
+                quality *= Math.min(0.85, (16 / average) * 0.9)
+                slowFrames = -5
+                resize()
+            }
+        }
+
         const frame = (now: number) => {
             raf = requestAnimationFrame(frame)
-            const dt = last < 0 ? 0 : Math.min(0.05, (now - last) / 1000)
+            const elapsed = last < 0 ? 0 : now - last
+            const dt = Math.min(0.05, elapsed / 1000)
             last = now
             if (!visible || W < 2 || H < 2) return
+            govern(elapsed)
             const p = propsRef.current
             const key = [W, H, p.flowers, p.grass, p.horizon, p.seed, p.voxelSize].join("|")
             // Rebuilding is ~10 ms of JS; while a frame is being dragged,
@@ -1410,8 +1455,8 @@ function __OriginkitBase_MeadowBlush(props: MeadowBlushProps) {
             renderer.setClearColor(0x000000, 1)
             renderer.clear()
             renderer.render(mainScene, camera)
-            layer(softScene, softRT, softTmp, blurK * 0.005)
-            layer(nearScene, nearRT, nearTmp, blurK * 0.022 * 0.5)
+            layer(softScene, softRT, softTmp, blurK * 0.005 * 0.5)
+            layer(nearScene, nearRT, nearTmp, blurK * 0.022 * 0.25)
             screen.material = postMat
             renderer.render(screenScene, screenCam)
         }

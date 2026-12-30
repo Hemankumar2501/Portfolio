@@ -590,10 +590,43 @@ export function RubiksCube() {
       rafId = requestAnimationFrame(animate)
     }
 
-    rafId = requestAnimationFrame(animate)
+    // Only draw while the cube is on screen; it used to render behind every section
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver((entries) => {
+            cancelAnimationFrame(rafId)
+            if (entries[entries.length - 1].isIntersecting) {
+              lastNow = performance.now()
+              rafId = requestAnimationFrame(animate)
+            }
+          })
+        : null
+    // Prepare the cube two screens early so its first frame does not stall the scroll
+    let disposed = false
+    const nearby = io
+      ? new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return
+            nearby?.disconnect()
+            renderer
+              .compileAsync(scene, camera)
+              .then(() => {
+                if (!disposed) renderer.render(scene, camera)
+              })
+              .catch(() => {})
+          },
+          { rootMargin: '200% 0px' },
+        )
+      : null
+    nearby?.observe(host)
+    if (io) io.observe(host)
+    else rafId = requestAnimationFrame(animate)
 
     return () => {
       cancelAnimationFrame(rafId)
+      disposed = true
+      nearby?.disconnect()
+      io?.disconnect()
       ro?.disconnect()
       cubieGeo.dispose()
       stickerGeo.dispose()

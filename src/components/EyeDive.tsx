@@ -81,7 +81,6 @@ export function EyeDive({
 
   const irisTransform = useMotionValue('translate3d(-512px, -512px, 0) scale(0.1)')
   const irisOpacity = useMotionValue(0)
-  const irisVisibility = useMotionValue<'visible' | 'hidden'>('hidden')
 
   const pupilClipPath = useMotionValue('none')
   const pupilOpacity = useMotionValue(0)
@@ -143,10 +142,8 @@ export function EyeDive({
         `translate3d(${x - IRIS_IMG_SIZE / 2}px, ${y - IRIS_IMG_SIZE / 2}px, 0) scale(${irisScale})`,
       )
       irisOpacity.set(range(s, 3, 5))
-      irisVisibility.set('visible')
     } else {
       irisOpacity.set(0)
-      irisVisibility.set('hidden')
     }
 
     // Pupil black cover: keep expanding circular clip smoothly until it truly covers all 4 corners
@@ -179,7 +176,6 @@ export function EyeDive({
       avatarOpacity.set(1)
       avatarVisibility.set('visible')
       irisOpacity.set(0)
-      irisVisibility.set('hidden')
       pupilOpacity.set(0)
       pupilVisibility.set('hidden')
       pupilClipPath.set('none')
@@ -242,7 +238,6 @@ export function EyeDive({
     avatarOpacity,
     avatarVisibility,
     irisOpacity,
-    irisVisibility,
     pupilOpacity,
     pupilVisibility,
     pupilClipPath,
@@ -325,8 +320,10 @@ export function EyeDive({
             height: IRIS_IMG_SIZE,
             transformOrigin: 'center center',
             transform: irisTransform,
+            // Stays on its own layer at opacity 0: hiding it made the browser prepare the
+            // image mid-zoom, which froze the dive
             opacity: irisOpacity,
-            visibility: irisVisibility,
+            willChange: 'transform, opacity',
           }}
         />
 
