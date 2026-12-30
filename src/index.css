@@ -374,4 +374,49 @@
     transform: translate(2.5px, 4px);
     box-shadow: 0 0 0 #57544f;
   }
+
+  /* Layered 3D extruded wordmark (warm champagne gold / burnished bronze) */
+  .hero-name-3d {
+    position: relative;
+    display: inline-block;
+    transform: perspective(900px) rotateX(8deg);
+    transform-origin: center bottom;
+  }
+
+  .hero-name-3d-extrude {
+    color: #241608;
+    text-shadow:
+      0 1px 0 #8a5e27,
+      1px 2px 0 #7b5321,
+      2px 3px 0 #6d481c,
+      3px 4px 0 #5f3e17,
+      4px 5px 0 #513413,
+      5px 6px 0 #442a0f,
+      6px 7px 0 #37220b,
+      7px 8px 0 #2b1a08,
+      8px 9px 0 #201306,
+      9px 10px 0 #170d04,
+      10px 12px 0 #100903,
+      11px 13px 0 #0a0602,
+      12px 15px 0 #070401,
+      15px 22px 32px rgba(0, 0, 0, 0.88),
+      0 8px 46px rgba(0, 0, 0, 0.7);
+  }
+
+  .hero-name-3d-face {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      180deg,
+      #fff4dc 0%,
+      #f2d59c 24%,
+      #d69f54 58%,
+      #a8712c 84%,
+      #7c4f1a 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 -1px 0 rgba(255, 248, 228, 0.45));
+  }
 }

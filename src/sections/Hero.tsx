@@ -1,34 +1,53 @@
 import { motion } from 'motion/react'
+import { useRef } from 'react'
 import { Avatar } from '../components/Avatar'
 import { LinkButton } from '../components/Button'
 import { EyeDive } from '../components/EyeDive'
+import { ScribbleLoopOverlay } from '../components/ScribbleLoopOverlay'
 import { NAV_LINKS, PERSON, assetUrl } from '../content'
 
 export function Hero() {
+  const navRef = useRef<HTMLElement>(null)
+
   return (
-    <section aria-label="Introduction" className="relative w-full bg-[#090304]">
+    <section aria-label="Introduction" className="relative w-full bg-[#090909]">
       <EyeDive
         direction="in"
         anchorId="top"
-        stageBgClass="bg-[#090304]"
+        stageBgClass="bg-[#090909]"
         background={
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-            <img
-              src={assetUrl('hero/city-red-bg.webp')}
-              alt=""
-              width={1672}
-              height={941}
-              decoding="sync"
-              fetchPriority="high"
-              draggable={false}
-              className="h-full w-full object-cover object-center select-none"
-            />
-            {/* Subtle dark top/bottom scrims keep nav and intro copy crisp over bright crimson clouds & amber windows */}
+            <picture className="block h-full w-full">
+              <source
+                media="(max-width: 639px)"
+                srcSet={assetUrl('hero/brush-bg-mobile.webp')}
+                width={640}
+                height={1136}
+              />
+              <img
+                src={assetUrl('hero/brush-bg.webp')}
+                alt=""
+                width={1136}
+                height={640}
+                decoding="sync"
+                fetchPriority="high"
+                draggable={false}
+                className="h-full w-full object-cover object-center select-none"
+              />
+            </picture>
+            {/* Balanced dark scrim preserves bold brushstroke texture while keeping white scribble, yellow name, and white intro copy crisp */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(8,2,3,0.58) 0%, rgba(12,2,3,0.16) 28%, rgba(12,2,3,0.14) 64%, rgba(6,2,2,0.72) 100%)',
+                  'linear-gradient(180deg, rgba(6,6,6,0.72) 0%, rgba(8,8,8,0.44) 24%, rgba(8,8,8,0.42) 64%, rgba(6,6,6,0.78) 100%)',
+              }}
+            />
+            <div
+              className="absolute inset-0 hidden sm:block"
+              style={{
+                background:
+                  'radial-gradient(ellipse 46% 36% at 0% 100%, rgba(5,5,5,0.78) 0%, rgba(5,5,5,0.35) 58%, transparent 100%)',
               }}
             />
           </div>
@@ -49,18 +68,12 @@ export function Hero() {
             {/* Top Nav */}
             <motion.header
               style={{ opacity: chromeOpacity }}
-              className="page-pad absolute inset-x-0 top-0 z-30 flex items-center justify-between pt-5 sm:pt-6"
+              className="page-pad absolute inset-x-0 top-0 z-30 flex items-center justify-center pt-5 sm:pt-7"
             >
-              <a
-                href="#top"
-                className="hidden sm:inline-flex btn-pill btn-pill-sm btn-pill-on-dark px-4 min-h-[38px] text-[13.5px]"
-              >
-                {PERSON.fullName}
-              </a>
-
               <nav
+                ref={navRef}
                 aria-label="Primary"
-                className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-1.5 sm:gap-3"
+                className="relative flex w-full sm:w-auto items-center justify-center gap-3 sm:gap-7 md:gap-9 lg:gap-11"
               >
                 {NAV_LINKS.map((link) => (
                   <a
@@ -71,25 +84,40 @@ export function Hero() {
                     {link.label}
                   </a>
                 ))}
+                <ScribbleLoopOverlay
+                  containerRef={navRef}
+                  activeIndex={-1}
+                  demo
+                  strokeColor="#FFFFFF"
+                  strokeWidth={2.2}
+                />
               </nav>
             </motion.header>
 
-            {/* Giant Name behind avatar */}
+            {/* Centered 3D metallic Name behind avatar */}
             <h1
               aria-label="Hemankumar"
-              className="page-pad pointer-events-none select-none absolute inset-x-0 top-[13svh] sm:top-[20vh] z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between font-display text-iris leading-[0.74] tracking-[-0.02em]"
+              className="page-pad pointer-events-none select-none absolute inset-x-0 top-[11svh] sm:top-[clamp(80px,13vh,130px)] z-10 flex flex-col sm:flex-row items-center justify-center font-display leading-[0.76] tracking-[0.01em]"
             >
-              <motion.span
-                style={{ x: nameLeftX, willChange: 'transform' }}
-                className="block self-start text-[43vw] sm:text-[17.2vw]"
-              >
+              <span className="sr-only">
                 {PERSON.firstHalf}
+                {PERSON.secondHalf}
+              </span>
+              <motion.span
+                aria-hidden="true"
+                style={{ x: nameLeftX, willChange: 'transform' }}
+                className="hero-name-3d block text-[42vw] sm:text-[19.5vw] sm:pr-[0.01em]"
+              >
+                <span className="hero-name-3d-extrude block">{PERSON.firstHalf}</span>
+                <span className="hero-name-3d-face block">{PERSON.firstHalf}</span>
               </motion.span>
               <motion.span
+                aria-hidden="true"
                 style={{ x: nameRightX, willChange: 'transform' }}
-                className="block self-end text-[43vw] sm:text-[17.2vw]"
+                className="hero-name-3d block text-[42vw] sm:text-[19.5vw]"
               >
-                {PERSON.secondHalf}
+                <span className="hero-name-3d-extrude block">{PERSON.secondHalf}</span>
+                <span className="hero-name-3d-face block">{PERSON.secondHalf}</span>
               </motion.span>
             </h1>
 
@@ -115,11 +143,11 @@ export function Hero() {
               </motion.div>
             </div>
 
-            {/* Mobile bottom continuation panel blending cleanly into dark skyline */}
+            {/* Mobile bottom continuation panel blending cleanly into dark canvas */}
             <motion.div
               aria-hidden="true"
               style={{ opacity: chromeOpacity }}
-              className="sm:hidden absolute inset-x-0 bottom-0 z-20 h-[156px] bg-[#0B0404] pointer-events-none"
+              className="sm:hidden absolute inset-x-0 bottom-0 z-20 h-[156px] bg-[#090909] pointer-events-none"
             />
 
             {/* Bottom bar: sentence + button */}

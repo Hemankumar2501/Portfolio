@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { NAV_LINKS } from '../content'
 import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion'
+import { ScribbleLoopOverlay } from './ScribbleLoopOverlay'
 
 export function CompactNav() {
   const [visible, setVisible] = useState(false)
   const [activeId, setActiveId] = useState<string>('work')
   const lastScrollYRef = useRef(0)
+  const navRef = useRef<HTMLElement>(null)
   const reduced = usePrefersReducedMotion()
 
   useEffect(() => {
@@ -64,8 +66,9 @@ export function CompactNav() {
       }`}
     >
       <nav
+        ref={navRef}
         aria-label="Section navigation"
-        className="page-pad flex items-center justify-end gap-2 sm:gap-3 bg-pupil/95 backdrop-blur-xs border-b border-white/15 h-16"
+        className="relative page-pad flex items-center justify-end gap-2 sm:gap-4 bg-pupil/95 backdrop-blur-xs border-b border-white/15 h-16"
       >
         {NAV_LINKS.map((link) => {
           const isActive = activeId === link.id
@@ -82,6 +85,12 @@ export function CompactNav() {
             </a>
           )
         })}
+        <ScribbleLoopOverlay
+          containerRef={navRef}
+          activeIndex={NAV_LINKS.findIndex((link) => link.id === activeId)}
+          strokeColor="#FFFFFF"
+          strokeWidth={2.2}
+        />
       </nav>
     </header>
   )
